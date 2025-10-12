@@ -1,149 +1,3 @@
-/*
-
-import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:onesignal_flutter/onesignal_flutter.dart';
-
-// For Styling the page
-import 'package:logistics_toolkit/config/theme.dart';
-import 'package:provider/provider.dart';
-
-//  Services
-//import '../../../services/supabase_service.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-
-//  Pages
-import 'package:logistics_toolkit/features/auth/services/supabase_service.dart';
-import 'package:logistics_toolkit/features/auth/presentation/screens/dashboard_router.dart';
-import 'features/auth/presentation/screens/login_screen.dart';      // Login page
-
-// ✅ EasyLocalization imports
-import 'package:easy_localization/easy_localization.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  // ✅ Initialize EasyLocalization
-  await EasyLocalization.ensureInitialized();
-
-  await dotenv.load(fileName: ".env");
-
-  await Supabase.initialize(
-    url: dotenv.env['SUPABASE_URL']!,
-    anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
-  );
-
-  OneSignal.initialize(dotenv.env['ONESIGNAL_APP_ID']!);
-  OneSignal.Notifications.requestPermission(true);
-
-  runApp(
-    EasyLocalization(
-      supportedLocales: const [Locale('en'), Locale('hi')],
-      path: 'assets/translations',
-      fallbackLocale: const Locale('en'),
-      child: ChangeNotifierProvider(
-        create: (_) => ThemeNotifier(),
-        child: const MyApp(),
-      ),
-    ),
-  );
-}
-
-// Supabase client instance
-final supabase = Supabase.instance.client;
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<ThemeNotifier>(
-      builder: (context, notifier, child) {
-        return MaterialApp(
-          title: 'Logistics Toolkit',
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
-          themeMode: notifier.themeMode, // <-- Switches theme
-          home: const RootPage(),
-          debugShowCheckedModeBanner: false,
-          localizationsDelegates: context.localizationDelegates,
-          supportedLocales: context.supportedLocales,
-          locale: context.locale,
-        );
-      },
-    );
-  }
-
-
-*/
-/*Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Logistics Toolkit',
-      theme: AppTheme.lightTheme,
-      home: const RootPage(),
-      debugShowCheckedModeBanner: false,
-
-      // ✅ EasyLocalization delegates
-      localizationsDelegates: context.localizationDelegates,
-      supportedLocales: context.supportedLocales,
-      locale: context.locale,
-    );
-  }*//*
-
-
-
-}
-
-// Root page for redirecting users
-class RootPage extends StatefulWidget {
-  const RootPage({super.key});
-
-  @override
-  State<RootPage> createState() => _RootPageState();
-}
-
-class _RootPageState extends State<RootPage> {
-  bool _loading = true;
-  Widget? _home;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkSession();
-  }
-
-  //Checks if Users is logged in or not
-  Future<void> _checkSession() async {
-    final user = SupabaseService.getCurrentUser();
-    if (user != null) {
-      final role = await SupabaseService.getUserRole(user.id);
-      if (role != null) {
-        setState(() {
-          _home = DashboardRouter(role: role);
-          _loading = false;
-        });
-        return;
-      }
-    }
-    setState(() {
-      _home = const LoginPage();
-      _loading = false;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-    return _home!;
-  }
-}
-
-*/
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -153,19 +7,18 @@ import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:logistics_toolkit/config/theme.dart';
 import 'package:provider/provider.dart';
 
-//  Services
-//import '../../../services/supabase_service.dart';
+// Services
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-//  Pages
 import 'package:logistics_toolkit/features/auth/services/supabase_service.dart';
+
+// Pages
 import 'package:logistics_toolkit/features/auth/presentation/screens/dashboard_router.dart';
-import 'features/auth/presentation/screens/login_screen.dart'; // Login page
+import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/role_selection_page.dart';
 import 'features/auth/utils/user_role.dart';
 import 'features/disable/unable_account_page.dart';
 
-// ✅ EasyLocalization imports
+// Localization
 import 'package:easy_localization/easy_localization.dart';
 
 void main() async {
@@ -250,6 +103,7 @@ class _RootPageState extends State<RootPage> {
   Widget? _home;
   late StreamSubscription<AuthState> _authStateSubscription;
   Timer? _authCheckTimer;
+  int _loginPageCheckCount = 0; // Track how long user has been on login page
 
   @override
   void initState() {
@@ -267,28 +121,52 @@ class _RootPageState extends State<RootPage> {
   }
 
   void _startPeriodicAuthCheck() {
-    // Check auth state every 1 second to catch login callbacks quickly
-    _authCheckTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    // Check auth state every 500ms to catch OAuth callbacks immediately
+    _authCheckTimer = Timer.periodic(const Duration(milliseconds: 500), (
+        timer,
+        ) {
       final currentUser = supabase.auth.currentUser;
 
-      // Only log every 5th check to avoid spam, but check every second
-      if (timer.tick % 5 == 0) {
+      // Track how long user has been on login page for more aggressive checking
+      if (_home is LoginPage) {
+        _loginPageCheckCount++;
+      } else {
+        _loginPageCheckCount = 0;
+      }
+
+      // Log every 20th check (every 10 seconds) to reduce spam, but log immediately if stuck on login
+      bool shouldLog =
+          timer.tick % 20 == 0 ||
+              (_loginPageCheckCount > 0 && _loginPageCheckCount % 6 == 0);
+      if (shouldLog) {
         print(
           '🔄 Periodic auth check #${timer.tick} - User: ${currentUser?.email}',
         );
         print('🔄 Current home widget: ${_home.runtimeType}');
+        if (_loginPageCheckCount > 0) {
+          print(
+            '🔄 Login page check count: ${_loginPageCheckCount} (${_loginPageCheckCount * 0.5}s on login)',
+          );
+        }
       }
 
       if (currentUser != null &&
           (_home is LoginPage ||
               _home.runtimeType.toString().contains('ProfileSetupPage'))) {
         print(
-          '🔄 ⚡ Found authenticated user on ${_home.runtimeType}: ${currentUser.email}',
+          '🔄 ⚡ OAUTH CALLBACK DETECTED: Found authenticated user on ${_home.runtimeType}',
         );
-        print('🔄 ⚡ Triggering auth state handling to redirect user');
+        print('🔄 ⚡ User: ${currentUser.email} (ID: ${currentUser.id})');
+        print('🔄 ⚡ Provider: ${currentUser.appMetadata['provider']}');
+        print('🔄 ⚡ Login page duration: ${_loginPageCheckCount * 0.5}s');
+        print('🔄 ⚡ Immediately handling auth state to redirect user');
         _handleAuthStateChange(currentUser);
         if (_home is LoginPage) {
-          timer.cancel(); // Stop checking once we find a user on login page
+          timer.cancel(); // Stop checking once we redirect from login page
+          _loginPageCheckCount = 0;
+          print(
+            '🔄 ⚡ Periodic check timer cancelled - user redirected from login',
+          );
         }
         // For ProfileSetupPage, keep checking in case profile gets completed
       }
@@ -302,10 +180,12 @@ class _RootPageState extends State<RootPage> {
 
       print('🔐 Auth State Change: $event');
       print('🔐 Session User: ${session?.user.email}');
+      print('🔐 Current home widget: ${_home.runtimeType}');
 
       // Handle all sign-in events (including OAuth callbacks)
       if (event == AuthChangeEvent.signedIn && session?.user != null) {
         print('🔐 Processing signedIn event for user: ${session!.user.email}');
+        print('🔐 User providers: ${session.user.appMetadata['providers']}');
         _handleAuthStateChange(session.user);
       }
       // Also handle token refresh events in case OAuth completes as a refresh
@@ -318,15 +198,22 @@ class _RootPageState extends State<RootPage> {
       } else if (event == AuthChangeEvent.signedOut) {
         print('🔐 User signed out, redirecting to login');
         _redirectToLogin();
+      } else {
+        print('🔐 Unhandled auth event: $event');
       }
     });
   }
 
   Future<void> _handleAuthStateChange(User user) async {
     try {
-      print('🔍 Checking profile for user: ${user.email} (ID: ${user.id})');
+      print('🔍 ===== HANDLING AUTH STATE CHANGE =====');
+      print('🔍 User: ${user.email} (ID: ${user.id})');
+      print('🔍 User created at: ${user.createdAt}');
+      print('🔍 Authentication method: ${user.appMetadata['provider']}');
 
-      // Check if user profile exists
+      // Check if user profile exists with enhanced error handling
+      print('🔍 Querying user_profiles table for user_id: ${user.id}');
+
       final userProfile = await supabase
           .from('user_profiles')
           .select(
@@ -335,9 +222,19 @@ class _RootPageState extends State<RootPage> {
           .eq('user_id', user.id)
           .maybeSingle();
 
+      print('🔍 Database query completed successfully');
       print('🔍 User profile found: ${userProfile != null}');
+
       if (userProfile != null) {
-        print('🔍 Profile details: ${userProfile.toString()}');
+        print('🔍 ===== PROFILE DETAILS =====');
+        print('🔍 Role: ${userProfile['role']}');
+        print('🔍 Account disabled: ${userProfile['account_disable']}');
+        print('🔍 Profile completed: ${userProfile['profile_completed']}');
+        print('🔍 Name: ${userProfile['name']}');
+        print('🔍 Email: ${userProfile['email']}');
+        print('🔍 ==============================');
+      } else {
+        print('🔍 No profile found in database for this user');
       }
 
       if (userProfile == null) {
@@ -430,6 +327,12 @@ class _RootPageState extends State<RootPage> {
         _loading = false;
       });
     }
+  }
+
+  // Force an immediate auth check (useful after OAuth callbacks)
+  void forceAuthCheck() {
+    print('🔥 FORCE AUTH CHECK: Manually checking authentication state');
+    _checkSession();
   }
 
   //Checks if Users is logged in or not
