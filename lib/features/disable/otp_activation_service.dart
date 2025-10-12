@@ -1,0 +1,391 @@
+/*
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../notifications/notification_manager.dart';
+
+/// Service for handling OTP-based account activation
+class OtpActivationService {
+  static final supabase = Supabase.instance.client;
+
+  /// Sends OTP to user's email for account activation
+  static Future<Map<String, dynamic>> sendActivationOtp({
+    required String email,
+  }) async {
+    try {
+      print('Attempting to send OTP to: $email');
+
+      // Try to send OTP with shouldCreateUser: true first with timeout
+      await supabase.auth
+          .signInWithOtp(
+        email: email,
+        shouldCreateUser: true, // Allow creating auth user for OTP
+      )
+          .timeout(
+        const Duration(seconds: 15),
+        onTimeout: () =>
+        throw Exception('Request timeout after 15 seconds'),
+      );
+
+      print('OTP sent successfully to: $email');
+      return {'ok': true, 'message': 'OTP sent successfully to $email'};
+    } catch (e) {
+      print('First attempt failed: $e');
+
+      // If that fails, try the original approach with timeout
+      try {
+        print('Trying second attempt with shouldCreateUser: false');
+        await supabase.auth
+            .signInWithOtp(email: email, shouldCreateUser: false)
+            .timeout(
+          const Duration(seconds: 15),
+          onTimeout: () =>
+          throw Exception('Second attempt timeout after 15 seconds'),
+        );
+
+        print('Second attempt successful for: $email');
+        return {'ok': true, 'message': 'OTP sent successfully to $email'};
+      } catch (e2) {
+        print('Both attempts failed: $e2');
+
+        // Check if it's a timeout or server error
+        String errorMessage = e2.toString();
+        if (errorMessage.contains('timeout') || errorMessage.contains('504')) {
+          errorMessage =
+          'Server timeout - please check your internet connection and try again';
+        } else if (errorMessage.contains('otp_disabled')) {
+          errorMessage = 'OTP is disabled in Supabase settings';
+        } else if (errorMessage.contains('rate_limit')) {
+          errorMessage =
+          'Too many requests - please wait a moment and try again';
+        }
+
+        return {'ok': false, 'error': errorMessage};
+      }
+    }
+  }
+
+  /// Verifies OTP and activates the account
+  static Future<Map<String, dynamic>> verifyOtpAndActivate({
+    required String email,
+    required String otpCode,
+    required String customUserId,
+  }) async {
+    try {
+      print('Verifying OTP for email: $email, customUserId: $customUserId');
+
+      // Step 1: Verify the OTP
+      final response = await supabase.auth.verifyOTP(
+        email: email,
+        token: otpCode,
+        type: OtpType.email,
+      );
+
+      if (response.user == null) {
+        return {'ok': false, 'error': 'Invalid OTP code'};
+      }
+
+      print('OTP verified successfully, activating account...');
+
+      // Step 2: Update account_disable to false
+      await supabase.from('user_profiles').update(
+          {'account_disable': false}).eq('custom_user_id', customUserId);
+
+      // Step 3: Add entry to account_status_logs
+      await supabase.from('account_status_logs').insert({
+        'target_custom_id': customUserId,
+        'performed_by_custom_id': customUserId,
+        'action_type': 'account_enabled',
+        'reason': 'self_activation_via_otp',
+        'metadata': {
+          'activation_method': 'email_otp',
+          'timestamp': DateTime.now().toIso8601String(),
+          'email_used': email,
+        },
+        'created_at': DateTime.now().toIso8601String(),
+      });
+
+      // Step 4: Send notification to agent/truck owner if driver has relationship
+      await _notifyOwnerAboutAccountActivation(customUserId);
+
+      print(
+        'Account disabled updated and logged for customUserId: $customUserId',
+      );
+
+      return {
+        'ok': true,
+        'message': 'Account activated successfully',
+        'user_id': customUserId,
+      };
+    } catch (e) {
+      print('Verification/activation failed: $e');
+      return {'ok': false, 'error': 'Verification failed: ${e.toString()}'};
+    }
+  }
+
+  /// Signs out the user (used after successful activation)
+  static Future<void> signOut() async {
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      // Ignore signout errors
+      print('SignOut error: $e');
+    }
+  }
+
+  /// Send notification to agent/truck owner about account activation
+  static Future<void> _notifyOwnerAboutAccountActivation(
+      String customUserId,
+      ) async {
+    try {
+      // Check if driver has relationship with agent or truck owner
+      final relationshipResponse = await supabase
+          .from('driver_relation')
+          .select('agent_id, truck_owner_id')
+          .eq('driver_id', customUserId)
+          .maybeSingle();
+
+      if (relationshipResponse == null) return;
+
+      String? ownerId = relationshipResponse['agent_id'] ??
+          relationshipResponse['truck_owner_id'];
+      if (ownerId == null) return;
+
+      // Get driver's name for the notification
+      final driverResponse = await supabase
+          .from('user_profiles')
+          .select('name')
+          .eq('custom_user_id', customUserId)
+          .single();
+
+      String driverName = driverResponse['name'] ?? 'Driver';
+
+      // Send notification using NotificationManager
+      await NotificationManager().createNotification(
+        userId: ownerId,
+        title: 'Driver Account Activated',
+        message: '$driverName has activated their account.',
+        type: 'account_status',
+        sourceType: 'account_management',
+        sourceId: customUserId,
+      );
+
+      print('Account activation notification sent to owner: $ownerId');
+    } catch (e) {
+      print('Error sending activation notification: $e');
+      // Don't throw error as this is not critical for the main flow
+    }
+  }
+}
+*/
+
+
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../notifications/notification_manager.dart';
+
+/// Service for handling OTP-based account activation
+class OtpActivationService {
+  static final supabase = Supabase.instance.client;
+
+  /// Sends OTP to user's email for account activation
+  static Future<Map<String, dynamic>> sendActivationOtp({
+    required String email,
+  }) async {
+    try {
+      print('Attempting to send OTP to: $email');
+
+      // Try to send OTP with shouldCreateUser: true first with timeout
+      await supabase.auth
+          .signInWithOtp(
+        email: email,
+        shouldCreateUser: true, // Allow creating auth user for OTP
+      )
+          .timeout(
+        const Duration(seconds: 15),
+        onTimeout: () =>
+        throw Exception('Request timeout after 15 seconds'),
+      );
+
+      print('OTP sent successfully to: $email');
+      return {'ok': true, 'message': 'OTP sent successfully to $email'};
+    } catch (e) {
+      print('First attempt failed: $e');
+
+      // If that fails, try the original approach with timeout
+      try {
+        print('Trying second attempt with shouldCreateUser: false');
+        await supabase.auth
+            .signInWithOtp(email: email, shouldCreateUser: false)
+            .timeout(
+          const Duration(seconds: 15),
+          onTimeout: () =>
+          throw Exception('Second attempt timeout after 15 seconds'),
+        );
+
+        print('Second attempt successful for: $email');
+        return {'ok': true, 'message': 'OTP sent successfully to $email'};
+      } catch (e2) {
+        print('Both attempts failed: $e2');
+
+        // Check if it's a timeout or server error
+        String errorMessage = e2.toString();
+        if (errorMessage.contains('timeout') || errorMessage.contains('504')) {
+          errorMessage =
+          'Server timeout - please check your internet connection and try again';
+        } else if (errorMessage.contains('otp_disabled')) {
+          errorMessage = 'OTP is disabled in Supabase settings';
+        } else if (errorMessage.contains('rate_limit')) {
+          errorMessage =
+          'Too many requests - please wait a moment and try again';
+        }
+
+        return {'ok': false, 'error': errorMessage};
+      }
+    }
+  }
+
+  /// Verifies OTP and activates the account
+  static Future<Map<String, dynamic>> verifyOtpAndActivate({
+    required String email,
+    required String otpCode,
+    required String customUserId,
+  }) async {
+    try {
+      print('Verifying OTP for email: $email, customUserId: $customUserId');
+
+      // Step 1: Verify the OTP
+      final response = await supabase.auth.verifyOTP(
+        email: email,
+        token: otpCode,
+        type: OtpType.email,
+      );
+
+      if (response.user == null) {
+        return {'ok': false, 'error': 'Invalid OTP code'};
+      }
+
+      print('OTP verified successfully, activating account...');
+
+      // Step 2: Update account_disable to false with additional logging
+      final updateResult = await supabase
+          .from('user_profiles')
+          .update({
+        'account_disable': false,
+        'updated_at': DateTime.now().toIso8601String(),
+      })
+          .eq('custom_user_id', customUserId)
+          .select();
+
+      print('Account update result: $updateResult');
+
+      // Verify the update was successful
+      final verifyUpdate = await supabase
+          .from('user_profiles')
+          .select('account_disable, custom_user_id')
+          .eq('custom_user_id', customUserId)
+          .single();
+
+      print(
+        'Account disable status after update: ${verifyUpdate['account_disable']} for user: ${verifyUpdate['custom_user_id']}',
+      );
+
+      // Step 3: Add entry to account_status_logs
+      await supabase.from('account_status_logs').insert({
+        'target_custom_id': customUserId,
+        'performed_by_custom_id': customUserId,
+        'action_type': 'account_enabled',
+        'reason': 'self_activation_via_otp',
+        'metadata': {
+          'activation_method': 'email_otp',
+          'timestamp': DateTime.now().toIso8601String(),
+          'email_used': email,
+        },
+        'created_at': DateTime.now().toIso8601String(),
+      });
+
+      // Step 4: Send notification to agent/truck owner if driver has relationship
+      await _notifyOwnerAboutAccountActivation(customUserId);
+
+      print(
+        'Account disabled updated and logged for customUserId: $customUserId',
+      );
+
+      return {
+        'ok': true,
+        'message': 'Account activated successfully',
+        'user_id': customUserId,
+      };
+    } catch (e) {
+      print('Verification/activation failed: $e');
+      return {'ok': false, 'error': 'Verification failed: ${e.toString()}'};
+    }
+  }
+
+  /// Signs out the user (used after successful activation)
+  static Future<void> signOut() async {
+    try {
+      await supabase.auth.signOut();
+    } catch (e) {
+      // Ignore signout errors
+      print('SignOut error: $e');
+    }
+  }
+
+  /// Send notification to agent/truck owner about account activation
+  static Future<void> _notifyOwnerAboutAccountActivation(
+      String customUserId,
+      ) async {
+    try {
+      // Check if driver has relationship with agent or truck owner
+      // First, let's check what columns actually exist in driver_relation table
+      final relationshipResponse = await supabase
+          .from('driver_relation')
+          .select('*')
+          .eq('driver_custom_id', customUserId)
+          .maybeSingle();
+
+      if (relationshipResponse == null) {
+        print('No driver relation found for: $customUserId');
+        return;
+      }
+
+      // Log the actual structure to see what columns exist
+      print('Driver relation data: $relationshipResponse');
+
+      // Try to get owner ID from available columns
+      String? ownerId =
+          relationshipResponse['owner_custom_id'] ??
+              relationshipResponse['agent_custom_id'] ??
+              relationshipResponse['truck_owner_custom_id'];
+
+      if (ownerId == null) {
+        print('No owner ID found in relation data');
+        return;
+      }
+
+      // Get driver's name for the notification
+      final driverResponse = await supabase
+          .from('user_profiles')
+          .select('name')
+          .eq('custom_user_id', customUserId)
+          .single();
+
+      String driverName = driverResponse['name'] ?? 'Driver';
+
+      // Send notification using NotificationManager
+      await NotificationManager().createNotification(
+        userId: ownerId,
+        title: 'Driver Account Activated',
+        message: '$driverName has activated their account.',
+        type: 'account_status',
+        sourceType: 'account_management',
+        sourceId: customUserId,
+      );
+
+      print('Account activation notification sent to owner: $ownerId');
+    } catch (e) {
+      print('Error sending activation notification: $e');
+      // Don't throw error as this is not critical for the main flow
+    }
+  }
+}

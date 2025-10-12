@@ -1,0 +1,191 @@
+import 'package:flutter/material.dart';
+import 'dart:async';
+
+import '../../services/chat_service.dart';
+import '../../services/driver/driver_chat_service.dart';
+import 'chat_page.dart';
+import 'package:easy_localization/easy_localization.dart';
+
+class DriverChatListPage extends StatefulWidget {
+  const DriverChatListPage({super.key});
+
+  @override
+  State<DriverChatListPage> createState() => _DriverChatListPageState();
+}
+
+class _DriverChatListPageState extends State<DriverChatListPage> {
+  final DriverService _driverService = DriverService();
+  final ChatService _chatService = ChatService();
+  late Future<Map<String, dynamic>> _dataFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _dataFuture = _loadAllData();
+  }
+
+  // Fetches all necessary data in parallel
+  Future<Map<String, dynamic>> _loadAllData() async {
+    final results = await Future.wait([
+      _driverService.getActiveShipmentsForDriver(),
+      _driverService.getAssociatedOwner(),
+    ]);
+    return {
+      'shipments': results[0] as List<Map<String, dynamic>>,
+      'owner': results[1] as Map<String, dynamic>?,
+    };
+  }
+
+  Future<void> _refreshData() async {
+    setState(() {
+      _dataFuture = _loadAllData();
+    });
+  }
+
+  // Generic navigation logic
+  void _navigateToChat({
+    required String chatTitle,
+    required Future<String> Function() getRoomId,
+  }) async {
+    try {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar( SnackBar(content: Text('opening_chat'.tr())));
+      final roomId = await getRoomId();
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                ChatPage(roomId: roomId, chatTitle: chatTitle),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('failed_open_chat $e')));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title:  Text('my_chats'.tr()),
+          bottom:  TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.local_shipping), text: 'shipment_chats'.tr()),
+              Tab(icon: Icon(Icons.person), text: 'direct_chat'.tr()),
+            ],
+          ),
+        ),
+        body: RefreshIndicator(
+          onRefresh: _refreshData,
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: _dataFuture,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (snapshot.hasError) {
+                return Center(child: Text('Error: ${snapshot.error}'));
+              }
+              if (!snapshot.hasData) {
+                return  Center(child: Text('no_data'.tr()));
+              }
+
+              final shipments =
+              snapshot.data!['shipments'] as List<Map<String, dynamic>>;
+              final owner = snapshot.data!['owner'] as Map<String, dynamic>?;
+
+              return TabBarView(
+                children: [
+                  _buildShipmentList(shipments),
+                  FutureBuilder<Widget>(
+                    future: _buildDirectChatView(owner),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+                      return snapshot.data ??
+                          Center(child: Text('error_loading_chat_view'.tr()));
+                    },
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShipmentList(List<Map<String, dynamic>> shipments) {
+    if (shipments.isEmpty) {
+      return  Center(child: Text('no_active_shipments'.tr()));
+    }
+    return ListView.builder(
+      itemCount: shipments.length,
+      itemBuilder: (context, index) {
+        final shipment = shipments[index];
+        final shipmentId = shipment['shipment_id'] ?? 'N/A';
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ListTile(
+            leading: const CircleAvatar(child: Icon(Icons.group)),
+            title: Text(
+              shipmentId,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle:  Text('group_chat_shipment'.tr()),
+            onTap: () => _navigateToChat(
+              chatTitle: '#$shipmentId',
+              getRoomId: () => _chatService.getShipmentChatRoom(shipmentId),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<Widget> _buildDirectChatView(Map<String, dynamic>? owner) async {
+    if (owner == null) {
+      return  Center(
+        child: Text('not_assigned_owner'.tr()),
+      );
+    }
+    final ownerName = owner['name'] ?? 'Unknown';
+    final ownerId = owner['custom_user_id'];
+    final driverId = await _chatService.getCurrentCustomUserId();
+
+    if (driverId == null) {
+      return  Center(child: Text('could_not_identify_user'.tr()));
+    }
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: ElevatedButton.icon(
+          icon: const Icon(Icons.chat),
+          label: Text('Chat with $ownerName'),
+          style: ElevatedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            textStyle: const TextStyle(fontSize: 16),
+          ),
+          onPressed: () => _navigateToChat(
+            chatTitle: 'Chat with $ownerName',
+            getRoomId: () =>
+                _chatService.getDriverOwnerChatRoom(driverId, ownerId),
+          ),
+        ),
+      ),
+    );
+  }
+}

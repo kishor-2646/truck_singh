@@ -1,0 +1,63 @@
+/*
+import 'package:flutter/material.dart';
+import 'package:logistics_toolkit/config/theme.dart';
+
+import 'package:printing/printing.dart';
+import 'dart:io';
+
+
+class PdfPreviewPage extends StatelessWidget {
+  final File pdfFile;
+
+  PdfPreviewPage({required this.pdfFile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            "PDF Preview",
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color,),
+          ),
+        ),
+        body: PdfPreview(
+          build: (format) async => pdfFile.readAsBytes(),
+        ),
+      ),
+    );
+  }
+}
+*/
+
+import 'package:flutter/material.dart';
+import 'package:logistics_toolkit/config/theme.dart';
+
+import 'package:printing/printing.dart';
+import 'dart:io';
+
+
+class PdfPreviewPage extends StatelessWidget {
+  final File pdfFile;
+
+  PdfPreviewPage({required this.pdfFile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: Theme.of(context), // uses whatever theme (dark/light) is active
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            "PDF Preview",
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white),
+          ),
+        ),
+        body: PdfPreview(
+          build: (format) async => pdfFile.readAsBytes(),
+        ),
+      ),
+    );
+  }
+}
