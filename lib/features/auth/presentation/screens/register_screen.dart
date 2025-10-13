@@ -395,22 +395,6 @@ class _RegisterPageState extends State<RegisterPage> with TickerProviderStateMix
                           ),
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                                child: Divider(
-                                  thickness: 1,
-                                  color: Colors.teal.shade400,
-                                  endIndent: 12,
-                                )),
-                            Text(
-                              "or_continue_with".tr(),
-                              style: TextStyle(
-                                color: Colors.teal.shade600,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                              ),
-                            ),
                             Expanded(
                                 child: Divider(
                                   thickness: 1,
@@ -419,74 +403,6 @@ class _RegisterPageState extends State<RegisterPage> with TickerProviderStateMix
                                 )),
                           ],
                         ),
-                        const SizedBox(height: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            /*MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                     SnackBar(content: Text('google_sign_in'.tr())),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.red.shade50,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.red.withOpacity(0.2),
-                                        blurRadius: 8,
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.g_mobiledata,
-                                    size: 36,
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                            ),*/
-                            const SizedBox(width: 28),
-                            /*MouseRegion(
-                              cursor: SystemMouseCursors.click,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                onTap: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('facebook_sign_in'.tr())),
-                                  );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.blue.shade50,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.blue.withOpacity(0.2),
-                                        blurRadius: 8,
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.facebook,
-                                    size: 36,
-                                    color: Colors.blue,
-                                  ),
-                                ),
-                              ),
-                            ),*/
-                          ],
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),
