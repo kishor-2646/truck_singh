@@ -18,10 +18,14 @@
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
 
-                <!-- Your Google Maps API Key -->
+        <!-- Your Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBAl2_42e6hb-Py9q_faxCfr-NHzwwSDqI" />
+            android:value="AIzaSyAv1ua6BhoALCPXY6_yBzyY0xVKjEtPHdc" />
+
+        <meta-data
+            android:name="com.google.android.maps.render_mode"
+            android:value="latest" />
 
         <!-- Meta-data to disable Impeller rendering engine (workaround for some emulators) -->
         <meta-data
@@ -38,11 +42,11 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize"
             >
-            
+
             <meta-data
-              android:name="io.flutter.embedding.android.NormalTheme"
-              android:resource="@style/NormalTheme"
-              />
+                android:name="io.flutter.embedding.android.NormalTheme"
+                android:resource="@style/NormalTheme"
+                />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -68,23 +72,23 @@
             </intent-filter>
 
         </activity>
-        
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-            
+
         <service
             android:name="id.flutter.flutter_background_service.BackgroundService"
             android:foregroundServiceType="location" />
-            
+
         <meta-data
             android:name="flutter_background_service.notification_channel_id"
             android:value="location_channel" />
-            
+
         <meta-data
             android:name="flutter_background_service.default_notification_icon"
             android:resource="@mipmap/ic_launcher" />
-            
+
     </application>
 
     <queries>

@@ -102,10 +102,14 @@ class MytripsServices {
     String column;
     switch (role) {
       case 'shipper':
-      //case 'agent':
         column = 'shipper_id';
         break;
       case 'driver_individual':
+        column = 'assigned_driver';
+        break;
+      case 'driver':
+        column = 'assigned_driver';
+        break;
       case 'driver_company':
         column = 'assigned_driver';
         break;
@@ -114,7 +118,6 @@ class MytripsServices {
         break;
       default:
         return [];
-    /*    */
     }
 
     final response = await _client

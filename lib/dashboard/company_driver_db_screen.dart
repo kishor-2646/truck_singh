@@ -153,12 +153,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
           .select()
           .eq('assigned_driver', userCustomId)
           // FIXED: Use the correct filter syntax for your package version
-          .filter('booking_status', 'in', [
-            'Accepted',
-            'En Route to Pickup',
-            'Arrived at Pickup',
-            'In Transit',
-          ])
+          .neq('booking_status','Completed')
           .order('created_at', ascending: false)
           .limit(1)
           .maybeSingle();

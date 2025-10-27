@@ -42,24 +42,14 @@ class TruckService {
       final truckNumber = truck['truck_number'];
 
       // Check if truck has any active (non-completed) shipments
-      /*final activeShipmentResponse = await _supabase
-          .from('shipment')
-          .select(
-        'booking_status, assigned_driver, user_profiles!shipment_assigned_driver_fkey(name)',
-      )
-          .eq('assigned_truck', truckNumber)
-          .neq('booking_status', 'completed')
-          .limit(1);*/
-
       final activeShipmentResponse = await _supabase
           .from('shipment')
           .select(
         'booking_status, assigned_driver, user_profiles!shipment_assigned_driver_fkey(name)',
       )
           .eq('assigned_truck', truckNumber)
-          .not('booking_status', 'in', ['Completed', 'cancelled'])
+          .neq('booking_status', 'Completed')
           .limit(1);
-
 
       // Create truck data with dynamic status
       final truckWithStatus = Map<String, dynamic>.from(truck);
@@ -552,7 +542,7 @@ class _AddTruckPageState extends State<AddTruckPage> {
           TextFormField(
             controller: _controllers['engine_number'],
             decoration: InputDecoration(
-              labelText: 'engine_number_required'.tr(),
+              labelText: 'engine_number'.tr(),
             ),
             validator: (v) => v!.isEmpty ? 'required'.tr() : null,
           ),
@@ -560,7 +550,7 @@ class _AddTruckPageState extends State<AddTruckPage> {
           TextFormField(
             controller: _controllers['chassis_number'],
             decoration: InputDecoration(
-              labelText: 'chassis_number_required'.tr(),
+              labelText: 'chassis_number'.tr(),
             ),
             validator: (v) => v!.isEmpty ? 'required'.tr() : null,
           ),
@@ -568,7 +558,7 @@ class _AddTruckPageState extends State<AddTruckPage> {
           TextFormField(
             controller: _controllers['vehicle_type'],
             decoration: InputDecoration(
-              labelText: 'vehicle_type_required'.tr(),
+              labelText: 'vehicle_type'.tr(),
             ),
             validator: (v) => v!.isEmpty ? 'required'.tr() : null,
           ),

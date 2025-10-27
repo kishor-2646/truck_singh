@@ -97,7 +97,7 @@ class _DriverRouteTrackingPageState extends State<DriverRouteTrackingPage> {
     final client = Supabase.instance.client;
     try {
       final response = await client
-          .from('driver_location')
+          .from('driver_locations')
           .select('last_latitude, last_longitude')
           .eq('custom_user_id', widget.driverId)
           .single();
@@ -124,10 +124,10 @@ class _DriverRouteTrackingPageState extends State<DriverRouteTrackingPage> {
       final response = await Supabase.instance.client
           .from('shipment')
           .select(
-            'pickup_latitude, pickup_longitude, dropoff_latitude, dropoff_longitude',
-          )
+        'pickup_latitude, pickup_longitude, dropoff_latitude, dropoff_longitude',
+      )
           .eq('assigned_driver', widget.driverId)
-          .eq('booking_status', 'In Transit') // Only active shipment
+          .neq('booking_status', 'Completed')// deleted track Only active shipment
           .single();
 
       setState(() {
@@ -151,8 +151,8 @@ class _DriverRouteTrackingPageState extends State<DriverRouteTrackingPage> {
   }
 
   Future<void> _updateDriverLocationInDbFromLatLng(
-    LatLng driverLocation,
-  ) async {
+      LatLng driverLocation,
+      ) async {
     final client = Supabase.instance.client;
 
     await client.from('driver_locations').upsert({
@@ -342,19 +342,19 @@ class _DriverRouteTrackingPageState extends State<DriverRouteTrackingPage> {
   }
 
   double _calculateDistance(
-    double lat1,
-    double lng1,
-    double lat2,
-    double lng2,
-  ) {
+      double lat1,
+      double lng1,
+      double lat2,
+      double lng2,
+      ) {
     const R = 6371; // km
     final dLat = _deg2rad(lat2 - lat1);
     final dLng = _deg2rad(lng2 - lng1);
     final a =
         (sin(dLat / 2) * sin(dLat / 2)) +
-        cos(_deg2rad(lat1)) *
-            cos(_deg2rad(lat2)) *
-            (sin(dLng / 2) * sin(dLng / 2));
+            cos(_deg2rad(lat1)) *
+                cos(_deg2rad(lat2)) *
+                (sin(dLng / 2) * sin(dLng / 2));
     final c = 2 * atan2(sqrt(a), sqrt(1 - a));
     return R * c;
   }
@@ -374,48 +374,48 @@ class _DriverRouteTrackingPageState extends State<DriverRouteTrackingPage> {
     return Scaffold(
       appBar: AppBar(title: const Text("Driver Route Tracking")),
       body:
-          _driverLocation == null ||
-              pickupLocation == null ||
-              dropLocation == null
+      _driverLocation == null ||
+          pickupLocation == null ||
+          dropLocation == null
           ? const Center(child: CircularProgressIndicator())
           : Stack(
-              children: [
-                GoogleMap(
-                  initialCameraPosition: CameraPosition(
-                    target: _driverLocation!,
-                    zoom: 12,
-                  ),
-                  markers: _markers,
-                  polylines: {..._bluePolylines, ..._redPolylines},
-                  myLocationEnabled: true,
-                  myLocationButtonEnabled: true,
-                  onMapCreated: (controller) => _mapController = controller,
-                ),
-                Positioned(
-                  bottom: 20,
-                  left: 20,
-                  right: 20,
-                  child: Card(
-                    color: Colors.white,
-                    elevation: 4,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            "Distance traveled: ${_distanceTraveled.toStringAsFixed(2)} km",
-                          ),
-                          Text(
-                            "Distance remaining: ${_distanceRemaining.toStringAsFixed(2)} km",
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+        children: [
+          GoogleMap(
+            initialCameraPosition: CameraPosition(
+              target: _driverLocation!,
+              zoom: 12,
             ),
+            markers: _markers,
+            polylines: {..._bluePolylines, ..._redPolylines},
+            myLocationEnabled: true,
+            myLocationButtonEnabled: true,
+            onMapCreated: (controller) => _mapController = controller,
+          ),
+          Positioned(
+            bottom: 20,
+            left: 20,
+            right: 20,
+            child: Card(
+              color: Colors.indigo,
+              elevation: 4,
+              child: Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Distance traveled: ${_distanceTraveled.toStringAsFixed(2)} km",
+                    ),
+                    Text(
+                      "Distance remaining: ${_distanceRemaining.toStringAsFixed(2)} km",
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.zoom_out_map),
         onPressed: () {

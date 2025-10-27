@@ -552,9 +552,9 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
                 color: Colors.grey[700],
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
-              'You currently have no shipments assigned.\nCheck with your fleet manager.',
+              'no_shipments_assigned'.tr(),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16, color: Colors.grey[500]),
             ),

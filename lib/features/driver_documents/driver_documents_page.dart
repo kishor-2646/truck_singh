@@ -174,8 +174,8 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
       final uploadedDocs = await supabase
           .from('driver_documents')
           .select(
-            'driver_custom_id, document_type, updated_at, file_url, status, file_path, rejection_reason, submitted_at, reviewed_at, reviewed_by, uploaded_by_role, owner_custom_id, truck_owner_id, document_category',
-          )
+        'driver_custom_id, document_type, updated_at, file_url, status, file_path, rejection_reason, submitted_at, reviewed_at, reviewed_by, uploaded_by_role, owner_custom_id, truck_owner_id, document_category',
+      )
           .inFilter('driver_custom_id', driverIds)
           .eq('document_category', 'personal'); // ONLY personal documents
 
@@ -183,66 +183,66 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
 
       final driversWithStatus = driverProfiles
           .map((driver) {
-            final driverId = driver['custom_user_id'];
-            if (driverId == null || driverId.isEmpty) return null;
+        final driverId = driver['custom_user_id'];
+        if (driverId == null || driverId.isEmpty) return null;
 
-            final docsForThisDriver = uploadedDocs
-                .where((doc) => doc['driver_custom_id'] == driverId)
-                .toList();
+        final docsForThisDriver = uploadedDocs
+            .where((doc) => doc['driver_custom_id'] == driverId)
+            .toList();
 
-            final docStatus = <String, Map<String, dynamic>>{};
-            for (var type in _personalDocuments.keys) {
-              // Get all documents of this type for this driver
-              final docsOfType = docsForThisDriver
-                  .where((d) => d['document_type'] == type)
-                  .toList();
+        final docStatus = <String, Map<String, dynamic>>{};
+        for (var type in _personalDocuments.keys) {
+          // Get all documents of this type for this driver
+          final docsOfType = docsForThisDriver
+              .where((d) => d['document_type'] == type)
+              .toList();
 
-              // Sort by updated_at descending to get the most recent record first
-              docsOfType.sort((a, b) {
-                final aTime =
-                    DateTime.tryParse(a['updated_at'] ?? '') ?? DateTime(1970);
-                final bTime =
-                    DateTime.tryParse(b['updated_at'] ?? '') ?? DateTime(1970);
-                return bTime.compareTo(
-                  aTime,
-                ); // Descending order (most recent first)
-              });
+          // Sort by updated_at descending to get the most recent record first
+          docsOfType.sort((a, b) {
+            final aTime =
+                DateTime.tryParse(a['updated_at'] ?? '') ?? DateTime(1970);
+            final bTime =
+                DateTime.tryParse(b['updated_at'] ?? '') ?? DateTime(1970);
+            return bTime.compareTo(
+              aTime,
+            ); // Descending order (most recent first)
+          });
 
-              // Take the most recent record, or empty if none found
-              final doc = docsOfType.isNotEmpty
-                  ? docsOfType.first
-                  : <String, dynamic>{};
+          // Take the most recent record, or empty if none found
+          final doc = docsOfType.isNotEmpty
+              ? docsOfType.first
+              : <String, dynamic>{};
 
-              final statusValue = doc.isEmpty
-                  ? 'Not Uploaded'
-                  : (doc['status'] ?? 'pending');
+          final statusValue = doc.isEmpty
+              ? 'Not Uploaded'
+              : (doc['status'] ?? 'pending');
 
-              if (doc.isNotEmpty) {
-                print(
-                  'Document status for $driverId-$type: ${doc['status']} -> $statusValue',
-                );
-              }
+          if (doc.isNotEmpty) {
+            print(
+              'Document status for $driverId-$type: ${doc['status']} -> $statusValue',
+            );
+          }
 
-              docStatus[type] = {
-                'status': statusValue,
-                'file_url': doc['file_url'],
-                'file_path': doc['file_path'],
-                'updated_at': doc['updated_at'],
-                'rejection_reason': doc['rejection_reason'],
-                'submitted_at': doc['submitted_at'],
-                'reviewed_at': doc['reviewed_at'],
-                'reviewed_by': doc['reviewed_by'],
-              };
-            }
+          docStatus[type] = {
+            'status': statusValue,
+            'file_url': doc['file_url'],
+            'file_path': doc['file_path'],
+            'updated_at': doc['updated_at'],
+            'rejection_reason': doc['rejection_reason'],
+            'submitted_at': doc['submitted_at'],
+            'reviewed_at': doc['reviewed_at'],
+            'reviewed_by': doc['reviewed_by'],
+          };
+        }
 
-            return {
-              'custom_user_id': driverId,
-              'name': driver['name'] ?? 'Unknown Driver',
-              'email': driver['email'] ?? '',
-              'mobile_number': driver['mobile_number'] ?? '',
-              'documents': docStatus,
-            };
-          })
+        return {
+          'custom_user_id': driverId,
+          'name': driver['name'] ?? 'Unknown Driver',
+          'email': driver['email'] ?? '',
+          'mobile_number': driver['mobile_number'] ?? '',
+          'documents': docStatus,
+        };
+      })
           .where((driver) => driver != null)
           .cast<Map<String, dynamic>>()
           .toList();
@@ -460,7 +460,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
 
   Future<void> _approveDocument(String driverId, String docType) async {
     if (_userRole == UserRole.driver) {
-      _showErrorSnackBar('Drivers cannot approve documents');
+      _showErrorSnackBar('drivers_cannot_approve_documents'.tr());
       return;
     }
 
@@ -478,7 +478,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
           .eq('document_type', docType);
 
       if (allDocs.isEmpty) {
-        _showErrorSnackBar('No document found to approve');
+        _showErrorSnackBar('no_document_found_to_approve'.tr());
         return;
       }
 
@@ -527,7 +527,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
 
   Future<void> _rejectDocument(String driverId, String docType) async {
     if (_userRole == UserRole.driver) {
-      _showErrorSnackBar('Drivers cannot reject documents');
+      _showErrorSnackBar('drivers_cannot_reject_documents'.tr());
       return;
     }
 
@@ -550,7 +550,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
           .eq('document_type', docType);
 
       if (allDocs.isEmpty) {
-        _showErrorSnackBar('No document found to reject');
+        _showErrorSnackBar('no_document_found_to_reject'.tr());
         return;
       }
 
@@ -618,11 +618,11 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reject Document'),
+        title:  Text('reject_document'.tr()),
         content: TextField(
           onChanged: (value) => reason = value,
-          decoration: const InputDecoration(
-            hintText: 'Enter rejection reason...',
+          decoration:  InputDecoration(
+            hintText: 'enter_rejection_reason'.tr(),
             border: OutlineInputBorder(),
           ),
           maxLines: 3,
@@ -630,11 +630,11 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child:  Text('cancel'.tr()),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, reason),
-            child: const Text('Reject'),
+            child:  Text('reject'.tr()),
           ),
         ],
       ),
@@ -674,7 +674,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Driver Documents'),
+        title:  Text('driver_documents'.tr()),
         backgroundColor: AppColors.teal,
         foregroundColor: Colors.white,
         actions: [
@@ -696,70 +696,70 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
           : _userRole == UserRole.driver
           ? _buildDriverUploadInterface()
           : Column(
+        children: [
+          // Status Filter
+          Container(
+            padding: const EdgeInsets.all(16),
+            child: Row(
               children: [
-                // Status Filter
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const Text(
-                        'Filter: ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: _statusFilters.map((status) {
-                              final isSelected =
-                                  _selectedStatusFilter == status;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: FilterChip(
-                                  label: Text(status),
-                                  selected: isSelected,
-                                  onSelected: (selected) {
-                                    setState(() {
-                                      _selectedStatusFilter = status;
-                                      _applyStatusFilter();
-                                    });
-                                  },
-                                  backgroundColor: isSelected
-                                      ? AppColors.teal
-                                      : null,
-                                  selectedColor: AppColors.teal,
-                                  labelStyle: TextStyle(
-                                    color: isSelected ? Colors.white : null,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                Text(
+                  'filter'.tr(),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                // Drivers List
                 Expanded(
-                  child: _filteredDrivers.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'No drivers found with the selected filter',
-                            style: TextStyle(fontSize: 16),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _statusFilters.map((status) {
+                        final isSelected =
+                            _selectedStatusFilter == status;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(status),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              setState(() {
+                                _selectedStatusFilter = status;
+                                _applyStatusFilter();
+                              });
+                            },
+                            backgroundColor: isSelected
+                                ? AppColors.teal
+                                : null,
+                            selectedColor: AppColors.teal,
+                            labelStyle: TextStyle(
+                              color: isSelected ? Colors.white : null,
+                            ),
                           ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _filteredDrivers.length,
-                          itemBuilder: (context, index) {
-                            final driver = _filteredDrivers[index];
-                            return _buildDriverCard(driver);
-                          },
-                        ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
               ],
             ),
+          ),
+          // Drivers List
+          Expanded(
+            child: _filteredDrivers.isEmpty
+                ?  Center(
+              child: Text(
+                'no_drivers_found'.tr(),
+                style: TextStyle(fontSize: 16),
+              ),
+            )
+                : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _filteredDrivers.length,
+              itemBuilder: (context, index) {
+                final driver = _filteredDrivers[index];
+                return _buildDriverCard(driver);
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -815,11 +815,11 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
   }
 
   Widget _buildDocumentTile(
-    String driverId,
-    String docType,
-    Map<String, dynamic> docConfig,
-    Map<String, dynamic> docStatus,
-  ) {
+      String driverId,
+      String docType,
+      Map<String, dynamic> docConfig,
+      Map<String, dynamic> docStatus,
+      ) {
     final status = docStatus['status'] ?? 'Not Uploaded';
     final fileUrl = docStatus['file_url'];
     final rejectionReason = docStatus['rejection_reason'];
@@ -922,12 +922,12 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
   }
 
   Widget _buildActionButtons(
-    String driverId,
-    String docType,
-    String status,
-    String? fileUrl,
-    bool canUpload,
-  ) {
+      String driverId,
+      String docType,
+      String status,
+      String? fileUrl,
+      bool canUpload,
+      ) {
     List<Widget> actionButtons = [];
 
     // Upload/Re-upload button for not uploaded or rejected documents
@@ -954,7 +954,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
     if (status != 'Not Uploaded' && fileUrl != null) {
       actionButtons.add(
         IconButton(
-          tooltip: 'View',
+          tooltip: 'view'.tr(),
           icon: Icon(
             Icons.visibility_outlined,
             color: AppColors.teal,
@@ -1005,8 +1005,8 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
             color: Colors.grey.shade200,
             borderRadius: BorderRadius.circular(4),
           ),
-          child: const Text(
-            'Cannot Upload',
+          child:  Text(
+            'cannot_upload'.tr(),
             style: TextStyle(fontSize: 10, color: Colors.grey),
           ),
         ),
@@ -1027,13 +1027,13 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Upload Your Personal Documents',
+          Text(
+            'upload_your_personal_documents'.tr(),
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Please upload all required personal documents. Documents will be reviewed by your agent or truck owner.',
+          Text(
+            'upload_instruction'.tr(),
             style: TextStyle(fontSize: 14, color: Colors.grey),
           ),
           const SizedBox(height: 20),
@@ -1113,30 +1113,30 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
                             color: Colors.grey,
                           ),
                         ),
-                        if (status == 'Not Uploaded' || status == 'rejected')
+                        if (status == 'not_uploaded'.tr() || status == 'rejected'.tr())
                           ElevatedButton.icon(
                             onPressed: _uploadingDriverId != null
                                 ? null
                                 : () => _uploadDocument(
-                                    _loggedInUserId!,
-                                    docType,
-                                  ),
+                              _loggedInUserId!,
+                              docType,
+                            ),
                             icon:
-                                _uploadingDriverId == _loggedInUserId &&
-                                    _uploadingDocType == docType
+                            _uploadingDriverId == _loggedInUserId &&
+                                _uploadingDocType == docType
                                 ? const SizedBox(
-                                    width: 12,
-                                    height: 12,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        Colors.white,
-                                      ),
-                                    ),
-                                  )
+                              width: 12,
+                              height: 12,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
                                 : const Icon(Icons.upload_file, size: 16),
                             label: Text(
-                              status == 'rejected' ? 'Re-upload' : 'Upload',
+                              status == 'rejected'.tr() ? 're_upload'.tr() : 'upload'.tr(),
                               style: const TextStyle(fontSize: 12),
                             ),
                             style: ElevatedButton.styleFrom(
@@ -1149,8 +1149,8 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
                             ),
                           ),
                         if (status == 'uploaded' || status == 'pending')
-                          const Text(
-                            'Under Review',
+                          Text(
+                            'under_review'.tr(),
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.orange,
@@ -1158,7 +1158,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
                             ),
                           ),
                         if (status == 'approved')
-                          const Row(
+                          Row(
                             children: [
                               Icon(
                                 Icons.check_circle,
@@ -1167,7 +1167,7 @@ class _DriverDocumentsPageState extends State<DriverDocumentsPage>
                               ),
                               SizedBox(width: 4),
                               Text(
-                                'Approved',
+                                'approved'.tr(),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: Colors.green,

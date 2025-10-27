@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -32,27 +33,27 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
   final Map<String, Map<String, dynamic>> _vehicleDocuments = {
     'Vehicle Registration': {
       'icon': Icons.description,
-      'description': 'Vehicle registration certificate',
+      'description': 'vehicle_registration_description'.tr(),
       'color': Colors.blue,
     },
     'Vehicle Insurance': {
       'icon': Icons.shield,
-      'description': 'Vehicle insurance certificate',
+      'description': 'vehicle_insurance_description'.tr(),
       'color': Colors.green,
     },
     'Vehicle Permit': {
       'icon': Icons.assignment,
-      'description': 'Commercial vehicle permit',
+      'description': 'vehicle_permit_description'.tr(),
       'color': Colors.orange,
     },
     'Pollution Certificate': {
       'icon': Icons.eco,
-      'description': 'Pollution under control certificate',
+      'description': 'pollution_certificate_description'.tr(),
       'color': Colors.purple,
     },
     'Fitness Certificate': {
       'icon': Icons.verified,
-      'description': 'Vehicle fitness certificate',
+      'description': 'fitness_certificate_description'.tr(),
       'color': Colors.red,
     },
   };
@@ -132,8 +133,8 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
         trucks = await supabase
             .from('trucks')
             .select(
-              'id, truck_number, truck_admin, make, model, year, vehicle_type',
-            )
+          'id, truck_number, truck_admin, make, model, year, vehicle_type',
+        )
             .eq('truck_admin', _loggedInUserId!)
             .order('truck_number');
 
@@ -158,8 +159,8 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
             trucks = await supabase
                 .from('trucks')
                 .select(
-                  'id, truck_number, truck_admin, make, model, year, vehicle_type',
-                )
+              'id, truck_number, truck_admin, make, model, year, vehicle_type',
+            )
                 .inFilter('truck_number', truckNumbers)
                 .order('truck_number');
           }
@@ -197,77 +198,77 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
       // Build trucks with their document status (similar to driver documents structure)
       final trucksWithDocuments = trucks
           .map((truck) {
-            final truckIdValue = truck['id'];
-            print(
-              'Processing truck: ${truck['truck_number']}, id value: $truckIdValue',
-            );
-            if (truckIdValue == null) {
-              print(
-                'WARNING: Truck ID is null for truck: ${truck['truck_number']}',
-              );
-              return null;
-            }
+        final truckIdValue = truck['id'];
+        print(
+          'Processing truck: ${truck['truck_number']}, id value: $truckIdValue',
+        );
+        if (truckIdValue == null) {
+          print(
+            'WARNING: Truck ID is null for truck: ${truck['truck_number']}',
+          );
+          return null;
+        }
 
-            final truckId = truckIdValue is int
-                ? truckIdValue
-                : int.parse(truckIdValue.toString());
-            final truckNumber = truck['truck_number'];
-            if (truckNumber == null || truckNumber.isEmpty) return null;
+        final truckId = truckIdValue is int
+            ? truckIdValue
+            : int.parse(truckIdValue.toString());
+        final truckNumber = truck['truck_number'];
+        if (truckNumber == null || truckNumber.isEmpty) return null;
 
-            final docsForThisTruck = uploadedDocs
-                .where((doc) => doc['truck_id'] == truckId)
-                .toList();
+        final docsForThisTruck = uploadedDocs
+            .where((doc) => doc['truck_id'] == truckId)
+            .toList();
 
-            final docStatus = <String, Map<String, dynamic>>{};
-            for (var type in _vehicleDocuments.keys) {
-              // Get document of this type for this truck
-              final doc = docsForThisTruck.firstWhere(
+        final docStatus = <String, Map<String, dynamic>>{};
+        for (var type in _vehicleDocuments.keys) {
+          // Get document of this type for this truck
+          final doc = docsForThisTruck.firstWhere(
                 (d) => d['doc_type'] == type,
-                orElse: () => <String, dynamic>{},
-              );
+            orElse: () => <String, dynamic>{},
+          );
 
-              final statusValue = doc.isEmpty ? 'Not Uploaded' : 'uploaded';
+          final statusValue = doc.isEmpty ? 'Not Uploaded' : 'uploaded';
 
-              if (doc.isNotEmpty) {
-                print('Document found for $truckNumber-$type: uploaded');
-              }
+          if (doc.isNotEmpty) {
+            print('Document found for $truckNumber-$type: uploaded');
+          }
 
-              // Generate proper public URL for the file
-              String? publicUrl;
-              if (doc['file_path'] != null &&
-                  doc['file_path'].toString().isNotEmpty) {
-                try {
-                  publicUrl = supabase.storage
-                      .from('truck-documents')
-                      .getPublicUrl(doc['file_path']);
-                } catch (e) {
-                  print('Error generating public URL: $e');
-                  publicUrl = doc['file_path']; // Fallback to file path
-                }
-              }
-
-              docStatus[type] = {
-                'status': statusValue,
-                'file_url': publicUrl,
-                'file_path': doc['file_path'],
-                'uploaded_at': doc['uploaded_at'],
-                'verified_at': null, // Not available in current schema
-                'verified_by': null, // Not available in current schema
-                'uploaded_by_id': doc['custom_user_id'],
-                'uploaded_by_role': null, // Not available in current schema
-              };
+          // Generate proper public URL for the file
+          String? publicUrl;
+          if (doc['file_path'] != null &&
+              doc['file_path'].toString().isNotEmpty) {
+            try {
+              publicUrl = supabase.storage
+                  .from('truck-documents')
+                  .getPublicUrl(doc['file_path']);
+            } catch (e) {
+              print('Error generating public URL: $e');
+              publicUrl = doc['file_path']; // Fallback to file path
             }
+          }
 
-            return {
-              'id': truckId, // Include the truck ID
-              'truck_number': truckNumber,
-              'truck_admin': truck['truck_admin'] ?? 'Unknown',
-              'truck_type': truck['vehicle_type'] ?? truck['make'] ?? 'Unknown',
-              'model': truck['model'] ?? 'Unknown',
-              'year': truck['year']?.toString() ?? 'Unknown',
-              'documents': docStatus,
-            };
-          })
+          docStatus[type] = {
+            'status': statusValue,
+            'file_url': publicUrl,
+            'file_path': doc['file_path'],
+            'uploaded_at': doc['uploaded_at'],
+            'verified_at': null, // Not available in current schema
+            'verified_by': null, // Not available in current schema
+            'uploaded_by_id': doc['custom_user_id'],
+            'uploaded_by_role': null, // Not available in current schema
+          };
+        }
+
+        return {
+          'id': truckId, // Include the truck ID
+          'truck_number': truckNumber,
+          'truck_admin': truck['truck_admin'] ?? 'Unknown',
+          'truck_type': truck['vehicle_type'] ?? truck['make'] ?? 'Unknown',
+          'model': truck['model'] ?? 'Unknown',
+          'year': truck['year']?.toString() ?? 'Unknown',
+          'documents': docStatus,
+        };
+      })
           .where((truck) => truck != null)
           .cast<Map<String, dynamic>>()
           .toList();
@@ -300,18 +301,18 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
   Future<void> _uploadDocument(String truckNumber, String docType) async {
     // Check permissions - only agents and truck owners can upload
     if (_userRole == UserRole.driver) {
-      _showErrorSnackBar('Drivers cannot upload truck documents');
+      _showErrorSnackBar('drivers_cannot_upload_truck_documents'.tr());
       return;
     }
 
     // Find the truck and get its ID
     final truck = _trucks.firstWhere(
-      (t) => t['truck_number'] == truckNumber,
+          (t) => t['truck_number'] == truckNumber,
       orElse: () => {},
     );
 
     if (truck.isEmpty) {
-      _showErrorSnackBar('Truck not found');
+      _showErrorSnackBar('truck_not_found'.tr());
       return;
     }
 
@@ -321,7 +322,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     // Check if truck owner is uploading for their own truck
     if (_userRole == UserRole.truckOwner) {
       if (truck['truck_admin'] != _loggedInUserId) {
-        _showErrorSnackBar('You can only upload documents for your own trucks');
+        _showErrorSnackBar('you_can_only_upload_own_trucks'.tr());
         return;
       }
     }
@@ -434,7 +435,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
 
   Future<void> _verifyDocument(String truckNumber, String docType) async {
     if (_userRole != UserRole.agent) {
-      _showErrorSnackBar('Only agents can verify documents');
+      _showErrorSnackBar('only_agents_can_verify'.tr());
       return;
     }
 
@@ -442,7 +443,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
       // Note: The current truck_documents_old table doesn't have verification fields
       // For now, we'll just show a message that verification is not implemented
       _showErrorSnackBar(
-        'Document verification not implemented yet - table schema needs update',
+        'verification_not_implemented'.tr(),
       );
 
       // TODO: Update database schema to add verification fields
@@ -482,21 +483,21 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     String roleText = 'Unknown';
     switch (_userRole) {
       case UserRole.agent:
-        roleText = 'Agent';
+        roleText = 'agent'.tr();
         break;
       case UserRole.truckOwner:
-        roleText = 'Truck Owner';
+        roleText = 'truck_owner'.tr();
         break;
       case UserRole.driver:
-        roleText = 'Driver';
+        roleText = 'driver'.tr();
         break;
       default:
-        roleText = 'Unknown';
+        roleText = 'unknown'.tr();
     }
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Truck Documents'),
+        title:  Text('truck_documents'.tr()),
         backgroundColor: AppColors.teal,
         foregroundColor: Colors.white,
         actions: [
@@ -516,96 +517,96 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
+        children: [
+          // Status Filter
+          Container(
+            padding: const EdgeInsets.all(16),
+            child: Row(
               children: [
-                // Status Filter
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      const Text(
-                        'Filter: ',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            children: _statusFilters.map((status) {
-                              final isSelected =
-                                  _selectedStatusFilter == status;
-                              return Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: FilterChip(
-                                  label: Text(status),
-                                  selected: isSelected,
-                                  onSelected: (selected) {
-                                    setState(() {
-                                      _selectedStatusFilter = status;
-                                      _applyStatusFilter();
-                                    });
-                                  },
-                                  backgroundColor: isSelected
-                                      ? AppColors.teal
-                                      : null,
-                                  selectedColor: AppColors.teal,
-                                  labelStyle: TextStyle(
-                                    color: isSelected ? Colors.white : null,
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                Text(
+                  'filter'.tr(),
+                  style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                // Trucks List
                 Expanded(
-                  child: _filteredTrucks.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.local_shipping_outlined,
-                                size: 64,
-                                color: Colors.grey[400],
-                              ),
-                              const SizedBox(height: 16),
-                              Text(
-                                _userRole == UserRole.driver
-                                    ? 'No trucks assigned to active shipments'
-                                    : 'No trucks found with the selected filter',
-                                style: const TextStyle(fontSize: 16),
-                                textAlign: TextAlign.center,
-                              ),
-                              if (_userRole == UserRole.driver)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    'Truck documents are only visible when you have an active shipment',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ),
-                            ],
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _statusFilters.map((status) {
+                        final isSelected =
+                            _selectedStatusFilter == status;
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: FilterChip(
+                            label: Text(status),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              setState(() {
+                                _selectedStatusFilter = status;
+                                _applyStatusFilter();
+                              });
+                            },
+                            backgroundColor: isSelected
+                                ? AppColors.teal
+                                : null,
+                            selectedColor: AppColors.teal,
+                            labelStyle: TextStyle(
+                              color: isSelected ? Colors.white : null,
+                            ),
                           ),
-                        )
-                      : ListView.builder(
-                          padding: const EdgeInsets.all(16),
-                          itemCount: _filteredTrucks.length,
-                          itemBuilder: (context, index) {
-                            final truck = _filteredTrucks[index];
-                            return _buildTruckCard(truck);
-                          },
-                        ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
                 ),
               ],
             ),
+          ),
+          // Trucks List
+          Expanded(
+            child: _filteredTrucks.isEmpty
+                ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.local_shipping_outlined,
+                    size: 64,
+                    color: Colors.grey[400],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _userRole == UserRole.driver
+                        ? 'no_trucks_driver'.tr()
+                        : 'no_trucks_other'.tr(),
+                    style: const TextStyle(fontSize: 16),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (_userRole == UserRole.driver)
+                    Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: Text(
+                        'driver_hint'.tr(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
+              ),
+            )
+                : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _filteredTrucks.length,
+              itemBuilder: (context, index) {
+                final truck = _filteredTrucks[index];
+                return _buildTruckCard(truck);
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -658,11 +659,11 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
   }
 
   Widget _buildDocumentTile(
-    String truckNumber,
-    String docType,
-    Map<String, dynamic> docConfig,
-    Map<String, dynamic> docStatus,
-  ) {
+      String truckNumber,
+      String docType,
+      Map<String, dynamic> docConfig,
+      Map<String, dynamic> docStatus,
+      ) {
     final status = docStatus['status'] ?? 'Not Uploaded';
     final fileUrl = docStatus['file_url'];
     final isUploading =
@@ -675,7 +676,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     } else if (_userRole == UserRole.truckOwner) {
       // Truck owners can upload for their own trucks
       final truck = _trucks.firstWhere(
-        (t) => t['truck_number'] == truckNumber,
+            (t) => t['truck_number'] == truckNumber,
         orElse: () => {},
       );
       canUpload = truck.isNotEmpty && truck['truck_admin'] == _loggedInUserId;
@@ -765,12 +766,12 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
   }
 
   Widget _buildActionButtons(
-    String truckNumber,
-    String docType,
-    String status,
-    String? fileUrl,
-    bool canUpload,
-  ) {
+      String truckNumber,
+      String docType,
+      String status,
+      String? fileUrl,
+      bool canUpload,
+      ) {
     List<Widget> actionButtons = [];
 
     // Upload button for not uploaded documents
@@ -787,7 +788,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
               textStyle: const TextStyle(fontSize: 10),
               minimumSize: const Size(60, 32),
             ),
-            child: const Text('Upload'),
+            child:  Text('upload'.tr()),
           ),
         ),
       );
@@ -797,7 +798,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     if (status != 'Not Uploaded' && fileUrl != null) {
       actionButtons.add(
         IconButton(
-          tooltip: 'View',
+          tooltip: 'view'.tr(),
           icon: Icon(
             Icons.visibility_outlined,
             color: AppColors.teal,
@@ -843,7 +844,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     if (status == 'uploaded' && _userRole == UserRole.agent) {
       actionButtons.add(
         IconButton(
-          tooltip: 'Verify',
+          tooltip: 'verify'.tr(),
           icon: const Icon(
             Icons.verified_outlined,
             color: Colors.green,
@@ -858,7 +859,7 @@ class _TruckDocumentsPageState extends State<TruckDocumentsPage>
     if (status == 'Not Uploaded' && !canUpload) {
       String disabledText = 'Cannot Upload';
       if (_userRole == UserRole.driver) {
-        disabledText = 'View Only';
+        disabledText = 'view_only'.tr();
       }
 
       actionButtons.add(
