@@ -1083,7 +1083,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 ElevatedButton(
                   onPressed: () {
-                     themeNotifier.setThemeMode(selectedMode);
+                    themeNotifier.setThemeMode(selectedMode);
                     Navigator.pop(context);
                   },
                   child: Text("apply".tr()),
@@ -2091,7 +2091,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     final String fileExt = p.extension(file.path);
                     final String fileName = '${const Uuid().v4()}$fileExt';
                     final String filePath =
-                    'profile_picture/${user!.id}/$fileName';
+                        'profile_picture/${user!.id}/$fileName';
 
                     await supabase.storage
                         .from('profilepic')
@@ -2175,12 +2175,17 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 16),
-
+// --- Name Section ---
           Padding(
             padding: const EdgeInsets.all(14.0),
             child: Row(
               children: [
-                const Icon(Icons.person, color: Colors.black54),
+                Icon(
+                  Icons.person,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white70
+                      : Colors.black54,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: _editingName
@@ -2195,25 +2200,27 @@ class _SettingsPageState extends State<SettingsPage> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Colors.black,
                     ),
                   ),
                 ),
-
-                // IconButton(
-                //   icon: const Icon(Icons.edit),
-                //   onPressed: () {
-                //     _showEditNameDialog();
-                //   },
-                // ),
               ],
             ),
           ),
 
+// --- Mobile Number Section ---
           Padding(
             padding: const EdgeInsets.all(14.0),
             child: Row(
               children: [
-                const Icon(Icons.phone, color: Colors.black54),
+                Icon(
+                  Icons.phone,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white70
+                      : Colors.black54,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Row(
@@ -2223,6 +2230,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white
+                              : Colors.black,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -2233,18 +2243,24 @@ class _SettingsPageState extends State<SettingsPage> {
                           size: 18,
                         )
                       else
-                        const Icon(Icons.warning, color: Colors.red, size: 18),
+                        const Icon(
+                          Icons.warning,
+                          color: Colors.red,
+                          size: 18,
+                        ),
                     ],
                   ),
                 ),
-
-                // IconButton(
-                //   icon: const Icon(Icons.edit),
-                //   onPressed: _showEditMobileDialog,
-                // ),
               ],
             ),
           ),
+
+
+          // IconButton(
+          //   icon: const Icon(Icons.edit),
+          //   onPressed: _showEditMobileDialog,
+          // ),
+
 
           // GST Number Section - Only visible to agents and truck owners
           if (role == 'agent' || role == 'truck_owner')
@@ -2252,24 +2268,35 @@ class _SettingsPageState extends State<SettingsPage> {
               padding: const EdgeInsets.all(14.0),
               child: Row(
                 children: [
-                  const Icon(Icons.receipt, color: Colors.black54),
+                  // 🟢 CHANGED: Icon color now adapts to theme
+                  Icon(
+                    Icons.receipt,
+                    color: Theme.of(context).iconTheme.color,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       gstNumber ?? "no_gst_number".tr(),
-                      style: const TextStyle(
+                      style: TextStyle(
+                        // 🟢 CHANGED: Text color now adapts to light/dark mode
+                        color: Theme.of(context).textTheme.bodyLarge?.color,
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
                     ),
                   ),
+                  // 🟢 CHANGED: Icon color uses theme
                   IconButton(
-                    icon: const Icon(Icons.edit),
+                    icon: Icon(
+                      Icons.edit,
+                      color: Theme.of(context).iconTheme.color,
+                    ),
                     onPressed: _showEditGstDialog,
                   ),
                 ],
               ),
             ),
+
 
           /*Center(
             child: ElevatedButton.icon(
@@ -2372,31 +2399,31 @@ class _SettingsPageState extends State<SettingsPage> {
 
           SectionTitle(title: "supportFeedback".tr()),
           if(role != 'Admin')
-          SettingsTile(
-            icon: Icons.support_agent,
-            title: "requestSupport".tr(),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const SupportTicketSubmissionPage(),
-                ),
-              );
-            },
-          ),
+            SettingsTile(
+              icon: Icons.support_agent,
+              title: "requestSupport".tr(),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const SupportTicketSubmissionPage(),
+                  ),
+                );
+              },
+            ),
           if(role !='Admin')
-          SettingsTile(
-            icon: Icons.history,
-            title: 'my_support_tickets'.tr(),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const UserSupportTicketsPage(),
-                ),
-              );
-            },
-          ),
+            SettingsTile(
+              icon: Icons.history,
+              title: 'my_support_tickets'.tr(),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const UserSupportTicketsPage(),
+                  ),
+                );
+              },
+            ),
 
           SettingsTile(
             icon: Icons.info_outline,
@@ -2412,11 +2439,11 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
 
           if(role != 'Admin')
-          SettingsTile(
-            icon: Icons.bug_report,
-            title: "reportBug".tr(),
-            onTap: _reportBug,
-          ),
+            SettingsTile(
+              icon: Icons.bug_report,
+              title: "reportBug".tr(),
+              onTap: _reportBug,
+            ),
 
           SectionTitle(title: "legalInfo".tr()),
           SettingsTile(

@@ -644,7 +644,8 @@ class _NotificationCenterPageState extends State<NotificationCenterPage> {
 
   Widget _buildNotificationCard(Map<String, dynamic> notification) {
     final read = notification['read'] ?? false;
-    final date = DateTime.tryParse(notification['created_at'] ?? '');
+    // add 5:30 hours to get indian time
+    final date = DateTime.tryParse(notification['created_at'] ?? '')!.add(const Duration(hours: 5, minutes: 30));
     final type = notification['type'] ?? 'general';
     final theme = Theme.of(context);
 

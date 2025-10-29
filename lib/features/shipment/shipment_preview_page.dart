@@ -328,57 +328,57 @@ class _ShipmentPreviewPageState extends State<ShipmentPreviewPage> with TickerPr
         child: Column(
           children: [
             _buildShipmentInfo(),
-            const SizedBox(height: 30),
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), spreadRadius: 2, blurRadius: 10, offset: const Offset(0, 3))],
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: Colors.blue.shade100, borderRadius: BorderRadius.circular(8)),
-                      child: Icon(Icons.payment, color: Colors.blue.shade700),
-                    ),
-                    SizedBox(width: 12),
-                    Text("paymentConfirmation".tr(),
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue.shade800)),
-                  ]),
-                  const SizedBox(height: 16),
-                  Text(
-                    "slideToConfirmProceed".tr(),
-                    style: TextStyle(fontSize: 14),
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    height: 60,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), spreadRadius: 2, blurRadius: 8, offset: const Offset(0, 3))],
-                    ),
-                    child: SlideAction(
-                      elevation: 0,
-                      innerColor: Colors.white,
-                      outerColor: Colors.green.shade600,
-                      borderRadius: 30,
-                      sliderButtonIcon: Icon(Icons.arrow_forward, color: Colors.green.shade600, size: 20),
-                      text: "slideToConfirmPay".tr(),
-                      textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                      onSubmit: () async {
-                        await _updateShipmentStatus();
-                        return null;
-                      },
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-            const SizedBox(height: 30),
+            // const SizedBox(height: 30),
+            // FadeTransition(
+            //   opacity: _fadeAnimation,
+            //   child: Container(
+            //     padding: const EdgeInsets.all(20),
+            //     decoration: BoxDecoration(
+            //       color: Theme.of(context).cardColor,
+            //       borderRadius: BorderRadius.circular(16),
+            //       boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), spreadRadius: 2, blurRadius: 10, offset: const Offset(0, 3))],
+            //     ),
+            //     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            //       Row(children: [
+            //         Container(
+            //           padding: const EdgeInsets.all(8),
+            //           decoration: BoxDecoration(color: Colors.blue.shade100, borderRadius: BorderRadius.circular(8)),
+            //           child: Icon(Icons.payment, color: Colors.blue.shade700),
+            //         ),
+            //         SizedBox(width: 12),
+            //         Text("paymentConfirmation".tr(),
+            //             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue.shade800)),
+            //       ]),
+            //       const SizedBox(height: 16),
+            //       Text(
+            //         "slideToConfirmProceed".tr(),
+            //         style: TextStyle(fontSize: 14),
+            //       ),
+            //       const SizedBox(height: 16),
+            //       Container(
+            //         height: 60,
+            //         decoration: BoxDecoration(
+            //           borderRadius: BorderRadius.circular(30),
+            //           boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.2), spreadRadius: 2, blurRadius: 8, offset: const Offset(0, 3))],
+            //         ),
+            //         child: SlideAction(
+            //           elevation: 0,
+            //           innerColor: Colors.white,
+            //           outerColor: Colors.green.shade600,
+            //           borderRadius: 30,
+            //           sliderButtonIcon: Icon(Icons.arrow_forward, color: Colors.green.shade600, size: 20),
+            //           text: "slideToConfirmPay".tr(),
+            //           textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            //           onSubmit: () async {
+            //             await _updateShipmentStatus();
+            //             return null;
+            //           },
+            //         ),
+            //       ),
+            //     ]),
+            //   ),
+            // ),
+            // const SizedBox(height: 30),
             FadeTransition(
               opacity: _fadeAnimation,
               child: Column(

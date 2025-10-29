@@ -10,6 +10,8 @@ import 'dashboard_router.dart';
 import '../../utils/user_role.dart';
 import '../../../disable/unable_account_page.dart';
 
+import 'package:shared_preferences/shared_preferences.dart'; // <-- 1. ADD THIS IMPORT
+
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
 
@@ -254,6 +256,22 @@ class _LoginPageState extends State<LoginPage> with WidgetsBindingObserver {
 
   // Handle successful login by checking profile and redirecting appropriately
   Future<void> _handleSuccessfulLogin(User user) async {
+
+
+    // --- START OF FIX ---
+    // 2. ADD THIS CODE
+    // Save the user ID for the background service
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('current_user_id', user.id);
+      print('✅ Saved current_user_id to SharedPreferences for background service.');
+    } catch (e) {
+      print('❌ Failed to save user_id to SharedPreferences: $e');
+    }
+    // --- END OF FIX ---
+
+
+
     try {
       print(
         '🔍 Checking user profile after successful login for: ${user.email}',

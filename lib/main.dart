@@ -21,6 +21,8 @@ import 'features/disable/unable_account_page.dart';
 // Localization
 import 'package:easy_localization/easy_localization.dart';
 
+import 'package:shared_preferences/shared_preferences.dart'; // <-- 1. ADD THIS IMPORT (DRIVER HALTED PART)
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -33,6 +35,17 @@ void main() async {
     url: dotenv.env['SUPABASE_URL']!,
     anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
   );
+
+
+  // --- START OF FIX ---
+  // 2. ADD THESE 3 LINES
+  // Save credentials for the background service
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('supabaseUrl', dotenv.env['SUPABASE_URL']!);
+  await prefs.setString('supabaseAnonKey', dotenv.env['SUPABASE_ANON_KEY']!);
+  // --- END OF FIX ---
+
+
 
   OneSignal.initialize(dotenv.env['ONESIGNAL_APP_ID']!);
   OneSignal.Notifications.requestPermission(true);

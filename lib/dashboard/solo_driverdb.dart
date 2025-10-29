@@ -45,7 +45,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
 
   // State for Notifications
   final RealTimeNotificationService _notificationService =
-      RealTimeNotificationService();
+  RealTimeNotificationService();
   StreamSubscription? _notificationSubscription;
   int unreadCount = 0;
 
@@ -115,8 +115,8 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
   void _startNotificationListener(String userId) {
     _notificationService.startListening(userId);
     _notificationSubscription = _notificationService.notificationStream.listen((
-      _,
-    ) {
+        _,
+        ) {
       _fetchUnreadCount();
     });
     _fetchUnreadCount();
@@ -152,13 +152,13 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
           .from('shipment'.tr())
           .select()
           .eq('assigned_driver', userCustomId)
-          // FIXED: Use the correct filter syntax for your package version
+      // FIXED: Use the correct filter syntax for your package version
           .filter('booking_status', 'in', [
-            'accepted'.tr(),
-            'en_route_to_pickup'.tr(),
-            'arrived_at_pickup'.tr(),
-            'in_transit'.tr(),
-          ])
+        'accepted'.tr(),
+        'en_route_to_pickup'.tr(),
+        'arrived_at_pickup'.tr(),
+        'in_transit'.tr(),
+      ])
           .order('created_at', ascending: false)
           .limit(1)
           .maybeSingle();
@@ -184,19 +184,19 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
     _shipmentChannel = Supabase.instance.client
         .channel('public:shipment')
         .onPostgresChanges(
-          event: PostgresChangeEvent.all,
-          schema: 'public',
-          table: 'shipment',
-          filter: PostgresChangeFilter(
-            type: PostgresChangeFilterType.eq,
-            column: 'assigned_driver',
-            value: userCustomId,
-          ),
-          callback: (payload) {
-            print("shipment_change_refetching".tr());
-            _fetchActiveShipment();
-          },
-        )
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'shipment',
+      filter: PostgresChangeFilter(
+        type: PostgresChangeFilterType.eq,
+        column: 'assigned_driver',
+        value: userCustomId,
+      ),
+      callback: (payload) {
+        print("shipment_change_refetching".tr());
+        _fetchActiveShipment();
+      },
+    )
         .subscribe();
   }
 
@@ -333,7 +333,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                               color: AppColors.orange,
                               onTap: () {
                                 final userCustomId =
-                                    userProfile?['custom_user_id'];
+                                userProfile?['custom_user_id'];
                                 if (userCustomId != null) {
                                   Navigator.push(
                                     context,
@@ -360,7 +360,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const MyTripsHistory(),
+                                    const MyTripsHistory(),
                                   ),
                                 );
                               },
@@ -375,7 +375,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const DriverDocumentsPage(),
+                                    const DriverDocumentsPage(),
                                   ),
                                 );
                               },
@@ -390,7 +390,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const TruckDocumentsPage(),
+                                    const TruckDocumentsPage(),
                                   ),
                                 );
                               },
@@ -405,7 +405,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        const ComplaintHistoryPage(),
+                                    const ComplaintHistoryPage(),
                                   ),
                                 );
                               },
@@ -416,28 +416,30 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                               icon: Icons.sos_outlined,
                               color: Colors.red,
                               onTap: () {
-                                if (userProfile == null) {
-                                  _showErrorSnackBar(
-                                    "error_load_user_profile".tr(),
-                                  );
+                                // --- START CORRECT CODE ---
+                                // Check if there's an active shipment loaded
+                                if (_activeShipment == null) {
+                                  _showErrorSnackBar("You are not on an active shipment."); // Correct error message
                                   return;
                                 }
-                                final ownerId = userProfile!['truck_owner_id'];
-                                if (ownerId != null && ownerId.isNotEmpty) {
+                                // Get the AGENT ID from the active shipment
+                                final agentId = _activeShipment!['assigned_agent'];
+
+                                if (agentId != null && agentId.isNotEmpty) {
+                                  // Navigate and pass the AGENT ID
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          CompanyDriverEmergencyScreen(
-                                            ownerId: ownerId,
-                                          ),
+                                      builder: (context) => CompanyDriverEmergencyScreen(
+                                        agentId: agentId, // Pass agentId now
+                                      ),
                                     ),
                                   );
                                 } else {
-                                  _showErrorSnackBar(
-                                    "truck_owner_id_not_assigned".tr(),
-                                  );
+                                  // Show error if no agent is assigned to the shipment
+                                  _showErrorSnackBar("No agent assigned to the current shipment."); // Correct error message
                                 }
+                                // --- END CORRECT CODE ---
                               },
                             ),
                             // _buildFeatureCard(

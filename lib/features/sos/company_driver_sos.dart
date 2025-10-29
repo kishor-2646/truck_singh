@@ -4,9 +4,10 @@ import 'dart:convert';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class CompanyDriverEmergencyScreen extends StatefulWidget {
-  final String ownerId;
-  const CompanyDriverEmergencyScreen({super.key, required this.ownerId});
-
+  //final String ownerId;
+  //const CompanyDriverEmergencyScreen({super.key, required this.ownerId});
+  final String agentId;
+  const CompanyDriverEmergencyScreen({super.key, required this.agentId});
   @override
   State<CompanyDriverEmergencyScreen> createState() =>
       _CompanyDriverEmergencyScreenState();
@@ -51,7 +52,8 @@ class _CompanyDriverEmergencyScreenState
     setState(() => _isSending = true);
 
     try {
-      final ownerId = widget.ownerId;
+      //final ownerId = widget.ownerId;
+      final agentId = widget.agentId;
       final sosData = {
         'helpOptions': selectedOptions.toList(),
         'message': messageController.text,
@@ -64,7 +66,9 @@ class _CompanyDriverEmergencyScreenState
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $accessToken',
         },
-        body: jsonEncode({'ownerId': ownerId, 'sosData': sosData}),
+        // body: jsonEncode({'ownerId': ownerId, 'sosData': sosData}),
+        body: jsonEncode({'agentId': agentId, 'sosData': sosData}),
+
       );
 
       if (response.statusCode == 200) {
@@ -136,7 +140,7 @@ class _CompanyDriverEmergencyScreenState
                 TextField(
                   controller: messageController,
                   decoration: InputDecoration(
-                    labelText: 'Message for Owner',
+                    labelText: 'Message for Agent',
                     hintText: 'Describe the issue...',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
@@ -265,20 +269,20 @@ class _CompanyDriverEmergencyScreenState
         child: Center(
           child: _isSending
               ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                      color: Colors.white, strokeWidth: 3),
-                )
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+                color: Colors.white, strokeWidth: 3),
+          )
               : const Text(
-                  'Call The Owner',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
+            'Call The Agent',
+            style: TextStyle(
+              fontSize: 18,
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.2,
+            ),
+          ),
         ),
       ),
     );

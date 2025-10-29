@@ -71,13 +71,13 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
     {
       'status': 'delivered'.tr(),
       'icon': Icons.done_all,
-      'color': Colors.green[700]!,
+      'color': Colors.green,
       'description': 'delivered_desc'.tr(),
     },
     {
       'status': 'completed'.tr(),
       'icon': Icons.verified,
-      'color': Colors.green[900]!,
+      'color': Colors.green,
       'description': 'completed_desc'.tr(),
     },
   ];
@@ -186,7 +186,6 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          // Progress Bar
           LinearProgressIndicator(
             value: (currentIndex + 1) / statusFlow.length,
             backgroundColor: Colors.grey[300],
@@ -295,9 +294,12 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
     );
   }
 
+  // 🌓 Updated for dark mode
   Widget buildShipmentDetails() {
     if (currentShipment == null) return const SizedBox.shrink();
 
+    final theme = Theme.of(context); // 🌓 Access theme
+    final isDark = theme.brightness == Brightness.dark; // 🌓 Check mode
     final deliveryDate = DateTime.parse(currentShipment!['delivery_date']);
     final isUrgent = deliveryDate.difference(DateTime.now()).inDays <= 1;
 
@@ -305,11 +307,15 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark
+            ? theme.colorScheme.surfaceVariant.withOpacity(0.3) // 🌓 Dark bg
+            : Colors.white, // 🌓 Light bg
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: isDark
+                ? Colors.black.withOpacity(0.2)
+                : Colors.grey.withOpacity(0.1),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -323,9 +329,9 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
             children: [
               Text(
                 'shipment_details'.tr(),
-                style: const TextStyle(
-                  fontSize: 18,
+                style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
+                  color: theme.colorScheme.onSurface, // 🌓 Text adaptive
                 ),
               ),
               if (isUrgent)
@@ -358,41 +364,20 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
                 .substring(0, 12)
                 .toUpperCase(),
           ),
+          _buildDetailItem(Icons.upload, 'pickup_location'.tr(),
+              currentShipment!['pickup']),
           _buildDetailItem(
-            Icons.upload,
-            'pickup_location'.tr(),
-            currentShipment!['pickup'],
-          ),
+              Icons.download, 'drop_location'.tr(), currentShipment!['drop']),
           _buildDetailItem(
-            Icons.download,
-            'drop_location'.tr(),
-            currentShipment!['drop'],
-          ),
-          _buildDetailItem(
-            Icons.inventory_2,
-            'item'.tr(),
-            currentShipment!['shipping_item'],
-          ),
-          _buildDetailItem(
-            Icons.category,
-            'material'.tr(),
-            currentShipment!['material_inside'],
-          ),
-          _buildDetailItem(
-            Icons.monitor_weight,
-            'weight'.tr(),
-            '${currentShipment!['weight']} kg',
-          ),
-          _buildDetailItem(
-            Icons.local_shipping,
-            'truck_type'.tr(),
-            currentShipment!['truck_type'],
-          ),
-          _buildDetailItem(
-            Icons.schedule,
-            'pickup_time'.tr(),
-            currentShipment!['pickup_time'],
-          ),
+              Icons.inventory_2, 'item'.tr(), currentShipment!['shipping_item']),
+          _buildDetailItem(Icons.category, 'material'.tr(),
+              currentShipment!['material_inside']),
+          _buildDetailItem(Icons.monitor_weight, 'weight'.tr(),
+              '${currentShipment!['weight']} kg'),
+          _buildDetailItem(Icons.local_shipping, 'truck_type'.tr(),
+              currentShipment!['truck_type']),
+          _buildDetailItem(Icons.schedule, 'pickup_time'.tr(),
+              currentShipment!['pickup_time']),
           _buildDetailItem(
             Icons.calendar_today,
             'delivery_date'.tr(),
@@ -401,22 +386,19 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
           ),
           if (currentShipment!['notes'] != null &&
               currentShipment!['notes'].isNotEmpty)
-            _buildDetailItem(
-              Icons.note_alt,
-              'special_notes'.tr(),
-              currentShipment!['notes'],
-            ),
+            _buildDetailItem(Icons.note_alt, 'special_notes'.tr(),
+                currentShipment!['notes']),
         ],
       ),
     );
   }
 
-  Widget _buildDetailItem(
-      IconData icon,
-      String label,
-      String value, {
-        bool isUrgent = false,
-      }) {
+  // 🌓 Updated for dark mode text
+  Widget _buildDetailItem(IconData icon, String label, String value,
+      {bool isUrgent = false}) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -425,13 +407,19 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: isUrgent ? Colors.red[50] : Colors.grey[50],
+              color: isUrgent
+                  ? Colors.red[50]
+                  : isDark
+                  ? Colors.grey[850]
+                  : Colors.grey[50],
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               icon,
               size: 20,
-              color: isUrgent ? Colors.red : Colors.grey[600],
+              color: isUrgent
+                  ? Colors.red
+                  : theme.colorScheme.onSurface.withOpacity(0.7), // 🌓
             ),
           ),
           const SizedBox(width: 12),
@@ -441,19 +429,19 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Colors.grey[600],
+                  style: theme.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
+                    color:
+                    theme.colorScheme.onSurface.withOpacity(0.7), // 🌓 Label
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   value,
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: theme.textTheme.bodyLarge?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: isUrgent ? Colors.red : Colors.black87,
+                    color:
+                    isUrgent ? Colors.red : theme.colorScheme.onSurface, // 🌓
                   ),
                 ),
               ],
@@ -518,11 +506,11 @@ class _DriverStatusChangerState extends State<DriverStatusChanger> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('my_current_delivery'.tr()),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
+        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+        foregroundColor: Theme.of(context).appBarTheme.foregroundColor,
         elevation: 0,
         actions: [
           IconButton(

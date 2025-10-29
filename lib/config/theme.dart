@@ -197,5 +197,18 @@ class ThemeNotifier extends ChangeNotifier {
     notifyListeners();
   }
 }
+ThemeData darkTheme = ThemeData.dark().copyWith(
+  scaffoldBackgroundColor: const Color(0xFF121212),
+  appBarTheme: const AppBarTheme(
+    backgroundColor: Color(0xFF121212),
+    foregroundColor: Colors.white,
+  ),
+  cardColor: const Color(0xFF1E1E1E),
+  colorScheme: const ColorScheme.dark(
+    primary: Colors.deepPurple,
+    secondary: Colors.orangeAccent,
+    surfaceVariant: Color(0xFF2A2A2A),
+  ),
+);
 
 

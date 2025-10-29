@@ -42,8 +42,8 @@ class CustomAppBar extends StatefulWidget implements PreferredSizeWidget {
 
 class _CustomAppBarState extends State<CustomAppBar> {
   final RealTimeNotificationService _notificationService =
-      RealTimeNotificationService();
-  final ChatService _chatService = ChatService();
+  RealTimeNotificationService();
+  // final ChatService _chatService = ChatService();
   StreamSubscription? _notificationSubscription;
   int _unreadNotifications = 0;
 
@@ -59,7 +59,7 @@ class _CustomAppBarState extends State<CustomAppBar> {
   void dispose() {
     _notificationSubscription?.cancel();
     _notificationService.dispose();
-    _chatService.dispose();
+    // _chatService.dispose();
     super.dispose();
   }
 
@@ -70,8 +70,8 @@ class _CustomAppBarState extends State<CustomAppBar> {
       _notificationService.startListening(user.id);
       _notificationSubscription = _notificationService.notificationStream
           .listen((_) {
-            _fetchUnreadCount();
-          });
+        _fetchUnreadCount();
+      });
       _fetchUnreadCount();
     }
   }
@@ -93,24 +93,24 @@ class _CustomAppBarState extends State<CustomAppBar> {
     }
   }
 
-  void _navigateToChatList() {
-    final role = widget.userProfile?['role']?.toString().toLowerCase();
-    if (role == 'agent' || role == 'company' || role == 'truckowner') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const AgentChatListPage()),
-      );
-    } else if (role == 'driver_individual' || role == 'driver_company') {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const DriverChatListPage()),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chat is not available for your role.')),
-      );
-    }
-  }
+  // void _navigateToChatList() {
+  //   final role = widget.userProfile?['role']?.toString().toLowerCase();
+  //   if (role == 'agent' || role == 'company' || role == 'truckowner') {
+  //     Navigator.push(
+  //       context,
+  //       MaterialPageRoute(builder: (_) => const AgentChatListPage()),
+  //     );
+  //   } else if (role == 'driver_individual' || role == 'driver_company') {
+  //     Navigator.push(
+  //       context,
+  //       MaterialPageRoute(builder: (_) => const DriverChatListPage()),
+  //     );
+  //   } else {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text('Chat is not available for your role.')),
+  //     );
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -118,14 +118,14 @@ class _CustomAppBarState extends State<CustomAppBar> {
     return AppBar(
       elevation: 0,
       backgroundColor:
-          theme.appBarTheme.backgroundColor ?? theme.colorScheme.surface,
+      theme.appBarTheme.backgroundColor ?? theme.colorScheme.surface,
       foregroundColor:
-          theme.appBarTheme.foregroundColor ?? theme.colorScheme.onSurface,
+      theme.appBarTheme.foregroundColor ?? theme.colorScheme.onSurface,
       leading: widget.pageTitle != null
           ? IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => Navigator.of(context).pop(),
-            )
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => Navigator.of(context).pop(),
+      )
           : null,
       title: widget.showProfile
           ? _buildProfileTitle(context)
@@ -158,28 +158,28 @@ class _CustomAppBarState extends State<CustomAppBar> {
     final profile = widget.userProfile!;
     return GestureDetector(
       onTap:
-          widget.onProfileTap ??
-          () => Navigator.push(
+      widget.onProfileTap ??
+              () => Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const SettingsPage()),
           ),
       child: Row(
         children: [
           profile['profile_picture'] != null &&
-                  profile['profile_picture'].isNotEmpty
+              profile['profile_picture'].isNotEmpty
               ? CircleAvatar(
-                  radius: 20,
-                  backgroundColor: colorScheme.primaryContainer,
-                  backgroundImage: NetworkImage(profile['profile_picture']),
-                )
+            radius: 20,
+            backgroundColor: colorScheme.primaryContainer,
+            backgroundImage: NetworkImage(profile['profile_picture']),
+          )
               : CircleAvatar(
-                  radius: 20,
-                  backgroundColor: colorScheme.primaryContainer,
-                  child: Icon(
-                    Icons.person,
-                    color: colorScheme.onPrimaryContainer,
-                  ),
-                ),
+            radius: 20,
+            backgroundColor: colorScheme.primaryContainer,
+            child: Icon(
+              Icons.person,
+              color: colorScheme.onPrimaryContainer,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -194,10 +194,12 @@ class _CustomAppBarState extends State<CustomAppBar> {
                 Text(
                   'ID: ${profile['custom_user_id'] ?? 'N/A'}',
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: Colors.grey,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
+
               ],
             ),
           ),
@@ -256,9 +258,9 @@ class _CustomAppBarState extends State<CustomAppBar> {
       actions.add(_buildNotificationButton());
     }
 
-    if (widget.showMessages) {
-      actions.add(_buildMessageButton());
-    }
+    // if (widget.showMessages) {
+    //   actions.add(_buildMessageButton());
+    // }
 
     return actions;
   }
@@ -299,37 +301,37 @@ class _CustomAppBarState extends State<CustomAppBar> {
     );
   }
 
-  Widget _buildMessageButton() {
-    return StreamBuilder<int>(
-      stream: _chatService.getUnreadCountStream(),
-      builder: (context, snapshot) {
-        final unreadMessages = snapshot.data ?? 0;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.message_outlined),
-              onPressed: _navigateToChatList,
-            ),
-            if (unreadMessages > 0)
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  padding: const EdgeInsets.all(2),
-                  decoration: const BoxDecoration(
-                    color: Colors.red,
-                    shape: BoxShape.circle,
-                  ),
-                  constraints: const BoxConstraints(
-                    minWidth: 12,
-                    minHeight: 12,
-                  ),
-                ),
-              ),
-          ],
-        );
-      },
-    );
-  }
+  // Widget _buildMessageButton() {
+  //   return StreamBuilder<int>(
+  //     stream: _chatService.getUnreadCountStream(),
+  //     builder: (context, snapshot) {
+  //       final unreadMessages = snapshot.data ?? 0;
+  //       return Stack(
+  //         alignment: Alignment.center,
+  //         children: [
+  //           IconButton(
+  //             icon: const Icon(Icons.message_outlined),
+  //             onPressed: _navigateToChatList,
+  //           ),
+  //           if (unreadMessages > 0)
+  //             Positioned(
+  //               top: 8,
+  //               right: 8,
+  //               child: Container(
+  //                 padding: const EdgeInsets.all(2),
+  //                 decoration: const BoxDecoration(
+  //                   color: Colors.red,
+  //                   shape: BoxShape.circle,
+  //                 ),
+  //                 constraints: const BoxConstraints(
+  //                   minWidth: 12,
+  //                   minHeight: 12,
+  //                 ),
+  //               ),
+  //             ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 }
