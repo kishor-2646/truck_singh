@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import '../notification_manager.dart';
+import '../../main.dart';
 
 class ShipmentNotificationService {
   static final ShipmentNotificationService _instance =
@@ -31,6 +32,9 @@ class ShipmentNotificationService {
           .update({'booking_status': newStatus})
           .eq('shipment_id', shipmentId);
 
+      // ADD THIS LINE
+      debugPrint(">>> Inserting shipment update. Driver ID from fetched data: ${shipment?['assigned_driver']}");
+
       // Create a log entry in the updates table
       await _supabase.from('shipment_updates').insert({
         'shipment_id': shipmentId,
@@ -38,6 +42,10 @@ class ShipmentNotificationService {
         'notes': notes ?? 'Status updated to $newStatus',
         'location': location,
         'timestamp': DateTime.now().toIso8601String(),
+        // --- START FIX ---
+        'assigned_driver': shipment['assigned_driver'], // Pass the driver ID
+        'updated_by_user_id': supabase.auth.currentUser!.id // Pass the current user's ID
+        // --- END FIX ---
       });
 
       // Send notifications to all involved users

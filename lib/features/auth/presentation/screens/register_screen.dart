@@ -395,12 +395,12 @@ class _RegisterPageState extends State<RegisterPage> with TickerProviderStateMix
                           ),
                         ),
                         const SizedBox(height: 16),
-                            Expanded(
-                                child: Divider(
+
+                                 Divider(
                                   thickness: 1,
                                   color: Colors.teal.shade400,
                                   indent: 12,
-                                )),
+                                ),
                           ],
                         ),
                   ),

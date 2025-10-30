@@ -2,6 +2,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:logistics_toolkit/features/auth/presentation/screens/register_screen.dart';
+import 'package:logistics_toolkit/features/auth/presentation/screens/role_selection_page.dart';
 import 'package:logistics_toolkit/features/auth/utils/user_role.dart';
 import '../../services/supabase_service.dart';
 import 'dashboard_router.dart';
@@ -45,6 +47,18 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        // --- START FIX ---
+        // Adding a back button that navigates to the RoleSelectionPage
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (context) => RoleSelectionPage()),
+            );
+          },
+        ),
+        // --- END FIX ---
         title: Text('complete_your_profile'.tr()),
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
@@ -169,9 +183,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
   Widget _buildEmailField() {
     return TextFormField(
       controller: _emailController,
-      enabled: false,
+      enabled: true,//changed from false to true
       decoration: InputDecoration(
-        labelText: 'email_auto_filled'.tr(),
+        labelText: 'email'.tr(),
         border: OutlineInputBorder(),
         prefixIcon: Icon(Icons.email),
         filled: true,
@@ -179,12 +193,18 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> {
       ),
       keyboardType: TextInputType.emailAddress,
       validator: (value) {
-        if (value != null && value.isNotEmpty) {
-          final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-          if (!emailRegex.hasMatch(value)) {
-            return 'please_enter_valid_email'.tr();
-          }
+        // 1. Checking if it's empty
+        if (value == null || value.trim().isEmpty) {
+          return 'please_enter_email'.tr();
         }
+
+        // 2. Checking if it's a valid format
+        final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+        if (!emailRegex.hasMatch(value)) {
+          return 'please_enter_valid_email'.tr();
+        }
+
+        // 3. If it's all good, return null (no error)
         return null;
       },
     );

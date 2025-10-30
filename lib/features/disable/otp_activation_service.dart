@@ -183,6 +183,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../notifications/notification_manager.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+// Make sure this line exists only once in the file
+final _supabase = Supabase.instance.client;
+
 /// Service for handling OTP-based account activation
 class OtpActivationService {
   static final supabase = Supabase.instance.client;
@@ -193,7 +198,22 @@ class OtpActivationService {
   }) async {
     try {
       print('Attempting to send OTP to: $email');
+      // Step 0: Check if the account is disabled by admin before sending OTP
+      final profileCheck = await supabase
+          .from('user_profiles')
+          .select('account_disable, disabled_by_admin')
+          .eq('email', email)
+          .maybeSingle();
 
+      if (profileCheck != null &&
+          profileCheck['account_disable'] == true &&
+          profileCheck['disabled_by_admin'] == true) {
+        return {
+          'ok': false,
+          'error':
+          'Your account has been disabled by the admin. Please contact support.'
+        };
+      }
       // Try to send OTP with shouldCreateUser: true first with timeout
       await supabase.auth
           .signInWithOtp(
@@ -265,6 +285,23 @@ class OtpActivationService {
       }
 
       print('OTP verified successfully, activating account...');
+      // Step 1.5: Prevent reactivation if admin disabled the account
+      final profileCheck = await supabase
+          .from('user_profiles')
+          .select('account_disable, disabled_by_admin')
+          .eq('custom_user_id', customUserId)
+          .maybeSingle();
+
+      if (profileCheck != null &&
+          profileCheck['account_disable'] == true &&
+          profileCheck['disabled_by_admin'] == true) {
+        return {
+          'ok': false,
+          'error':
+          'This account is disabled by the admin and cannot be reactivated via OTP.'
+        };
+      }
+
 
       // Step 2: Update account_disable to false with additional logging
       final updateResult = await supabase
@@ -389,3 +426,33 @@ class OtpActivationService {
     }
   }
 }
+// --- Add this at the very bottom of otp_activation_service.dart --- //
+
+
+
+/// Call the backend RPC to toggle account status and add a log entry
+Future<void> toggleAccountStatusRpc({
+  required String customUserId,
+  required bool disabled,
+  required String changedBy,
+  required String changedByRole, // 'admin' | 'agent' | 'user'
+}) async {
+  try {
+    final res = await _supabase.rpc('toggle_account_status', params: {
+      'p_custom_user_id': customUserId,
+      'p_disabled': disabled,
+      'p_changed_by': changedBy,
+      'p_changed_by_role': changedByRole,
+    });
+
+    // Optional: check for errors
+    if (res.error != null) {
+      throw Exception('RPC error: ${res.error!.message}');
+    }
+  } catch (e) {
+    rethrow;
+  }
+}
+
+
+

@@ -308,15 +308,12 @@ class _BiltyFormPageState extends State<BiltyFormPage> {
     return Container(
       margin: EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        /*gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Colors.white, Colors.grey.shade50],
-        ),*/
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             //color: Colors.grey.withAlpha((0.1 * 255).round()),
+            color: Theme.of(context).shadowColor.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 10,
             offset: Offset(0, 4),
@@ -333,7 +330,7 @@ class _BiltyFormPageState extends State<BiltyFormPage> {
                 Container(
                   padding: EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
+                    color: Colors.white,
                     //color: AppColors.tealBlue.withAlpha((0.1 * 255).round()),
                     borderRadius: BorderRadius.circular(8),
                   ),
@@ -392,7 +389,7 @@ class _BiltyFormPageState extends State<BiltyFormPage> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-           // borderSide: BorderSide(color: AppColors.tealBlue, width: 2),
+            // borderSide: BorderSide(color: AppColors.tealBlue, width: 2),
           ),
           errorBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),

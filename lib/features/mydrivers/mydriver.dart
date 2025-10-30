@@ -392,7 +392,7 @@ class _MyDriverPageState extends State<MyDriverPage>
                 _buildStatCard(
                   "total".tr(),
                   _totalDrivers,
-                  Colors.black,
+                  Colors.cyan,
                   'all_drivers'.tr(),
                 ),
                 _buildStatCard(

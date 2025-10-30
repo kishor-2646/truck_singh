@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Make sure these import paths are correct for your project structure
 import '../config/theme.dart';
+import '../features/chat/driver_chat_list_page.dart';
 import '../features/complains/mycomplain.dart';
 import '../features/driver_status/driver_status_changer.dart';
 import '../features/driver_documents/driver_documents_page.dart';
@@ -442,18 +443,18 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                                 // --- END CORRECT CODE ---
                               },
                             ),
-                            // _buildFeatureCard(
-                            //   title: 'My Chats',
-                            //   subtitle: 'View your Chats',
-                            //   icon: Icons.chat_bubble_outline,
-                            //   color: Colors.blue,
-                            //   onTap: () => Navigator.push(
-                            //     context,
-                            //     MaterialPageRoute(
-                            //         builder: (context) =>
-                            //             const DriverChatListPage()),
-                            //   ),
-                            // ),
+                            _buildFeatureCard(
+                              title: 'My Chats',
+                              subtitle: 'View your Chats',
+                              icon: Icons.chat_bubble_outline,
+                              color: Colors.blue,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                    const DriverChatListPage()),
+                              ),
+                            ),
                           ],
                         ),
                       ],
@@ -602,9 +603,9 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
           ],
         ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 width: 56,
@@ -629,6 +630,7 @@ class _CompanyDriverDbState extends State<CompanyDriverDb> {
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
+              const Spacer(),
             ],
           ),
         ),

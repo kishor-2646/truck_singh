@@ -423,9 +423,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'dart:async';
+import 'otp_activation_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../config/theme.dart';
 import 'otp_activation_service.dart';
+import 'package:logistics_toolkit/features/disable/otp_activation_service.dart';
+
 
 class OtpVerificationPage extends StatefulWidget {
   final String email;
@@ -526,10 +530,24 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
 
       if (!mounted) return;
 
+      //if (result['ok'] == true) {
+      // Show success message and redirect to login
+      // _showSuccessAndRedirect();
+      //await reactivateAccountAfterOtp(context, widget.customUserId);
+      //}
       if (result['ok'] == true) {
-        // Show success message and redirect to login
+        // ✅ First, update Supabase to re-enable the account via your RPC
+        await toggleAccountStatusRpc(
+          customUserId: widget.customUserId,
+          disabled: false,
+          changedBy: widget.customUserId,
+          changedByRole: 'user',
+        );
+
+        // ✅ Then show success and redirect
         _showSuccessAndRedirect();
-      } else {
+      }
+      else {
         String errorMessage = result['error'] ?? 'Verification failed';
         _showError(errorMessage);
         _clearOtpFields();
@@ -832,4 +850,69 @@ class _OtpVerificationPageState extends State<OtpVerificationPage> {
       ),
     );
   }
+  Future<void> reactivateAccountAfterOtp(BuildContext context, String userId) async {
+    final supabase = Supabase.instance.client;
+
+    try {
+      final profile = await supabase
+          .from('user_profiles')
+          .select('account_disable, account_status_logs')
+          .eq('user_id', userId)
+          .single();
+
+      if (profile['account_disable'] == true) {
+        final logs = (profile['account_status_logs'] ?? []) as List;
+        final lastChange = logs.isNotEmpty ? logs.last : null;
+
+        if (lastChange != null && lastChange['changed_by'] == 'admin') {
+          // Disabled by admin → no self-enable
+          showDialog(
+            context: context,
+            builder: (_) => AlertDialog(
+              title: Text('Account Disabled by Admin'),
+              content: Text('Please contact support for reactivation.'),
+            ),
+          );
+          return;
+        }
+
+        // ✅ If disabled by user, allow reactivation
+        await updateAccountStatus(
+          userId: userId,
+          disabled: false,
+          changedBy: 'user_via_otp',
+        );
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Account reactivated successfully!')),
+        );
+      }
+    } catch (e) {
+      print('Error reactivating account: $e');
+    }
+  }
+  Future<void> updateAccountStatus({
+    required String userId,
+    required bool disabled,
+    required String changedBy,
+  }) async {
+    final supabase = Supabase.instance.client;
+
+    try {
+      // Update the user_profiles table directly
+      await supabase
+          .from('user_profiles')
+          .update({
+        'account_disable': disabled,
+        'last_changed_by': changedBy,
+        'updated_at': DateTime.now().toIso8601String(),
+      })
+          .eq('user_id', userId);
+
+      print('✅ Account status updated for $userId');
+    } catch (e) {
+      print('❌ Error updating account status: $e');
+    }
+  }
+
 }

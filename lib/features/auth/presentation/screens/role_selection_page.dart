@@ -289,14 +289,14 @@ class RoleSelectionPage extends StatelessWidget {
     if (currentUser != null) {
       // OAuth user - go directly to profile setup
       print('✅ OAuth user detected, going to ProfileSetupPage');
-      Navigator.pushReplacement(
+      Navigator.push(// 1. Changed this from pushReplacement
         context,
         MaterialPageRoute(builder: (_) => ProfileSetupPage(selectedRole: role)),
       );
     } else {
       // Non-authenticated user - go to registration
       print('⚠️ Non-authenticated user, going to RegisterPage');
-      Navigator.pushReplacement(
+      Navigator.push(// 1. Changed this from pushReplacement
         context,
         MaterialPageRoute(builder: (_) => RegisterPage(selectedRole: role)),
       );

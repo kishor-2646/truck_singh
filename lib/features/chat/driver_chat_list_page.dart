@@ -79,7 +79,12 @@ class _DriverChatListPageState extends State<DriverChatListPage> {
       child: Scaffold(
         appBar: AppBar(
           title:  Text('my_chats'.tr()),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           bottom:  TabBar(
+            indicatorColor: Theme.of(context).colorScheme.secondary, // Indicator color for selected tab
+            labelColor: Theme.of(context).colorScheme.onPrimary,      // Text color for selected tab
+            unselectedLabelColor: Colors.white70,
             tabs: [
               Tab(icon: Icon(Icons.local_shipping), text: 'shipment_chats'.tr()),
               Tab(icon: Icon(Icons.person), text: 'direct_chat'.tr()),

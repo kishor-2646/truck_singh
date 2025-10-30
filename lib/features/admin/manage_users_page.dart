@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:logistics_toolkit/features/disable/otp_activation_service.dart';
 
 class ManageUsersPage extends StatefulWidget {
   const ManageUsersPage({super.key});
@@ -78,13 +79,36 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                     onPressed: () async {
                       setState(() => isProcessing = true);
                       try {
-                        await Supabase.instance.client.rpc(
-                          'set_user_disable_status',
-                          params: {
-                            'target_user_id': user['user_id'],
-                            'is_disabled': !isCurrentlyDisabled,
-                          },
-                        );
+                        // await Supabase.instance.client.rpc(
+                        // 'set_user_disable_status',
+                        //params: {
+                        // 'target_user_id': user['user_id'],
+                        // 'is_disabled': !isCurrentlyDisabled,
+                        // },
+                        //);
+                        try {
+                          final currentAdmin = Supabase.instance.client.auth.currentUser;
+                          final adminEmail = currentAdmin?.email ?? 'unknown_admin';
+
+                          await toggleAccountStatusRpc(
+                            customUserId: user['custom_user_id'],  // the user being toggled
+                            disabled: !isCurrentlyDisabled,        // true = disable, false = enable
+                            changedBy: adminEmail,                 // who did it
+                            changedByRole: 'admin',                // role
+                          );
+
+                          Navigator.pop(ctx, true);
+                        } catch (e) {
+                          setState(() => isProcessing = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Error: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        }
+
+
                         Navigator.pop(ctx, true);
                       } catch (e) {
                         setState(() => isProcessing = false);
@@ -390,5 +414,29 @@ class _ManageUsersPageState extends State<ManageUsersPage>
       default:
         return Colors.grey;
     }
+  }
+}
+
+final _supabase = Supabase.instance.client;
+
+Future<void> toggleAccountStatusRpc({
+  required String customUserId,
+  required bool disabled,
+  required String changedBy,
+  required String changedByRole,
+}) async {
+  try {
+    final res = await _supabase.rpc('toggle_account_status', params: {
+      'p_custom_user_id': customUserId,
+      'p_disabled': disabled,
+      'p_changed_by': changedBy,
+      'p_changed_by_role': changedByRole,
+    });
+
+    if (res.error != null) {
+      throw Exception('RPC error: ${res.error!.message}');
+    }
+  } catch (e) {
+    rethrow;
   }
 }

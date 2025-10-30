@@ -261,7 +261,7 @@ class _MytrucksState extends State<Mytrucks> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildStatCard("total".tr(), total, Colors.black, 'all_trucks'.tr()),
+          _buildStatCard("total".tr(), total, Colors.cyan, 'all_trucks'.tr()),
           _buildStatCard(
             "available".tr(),
             available,

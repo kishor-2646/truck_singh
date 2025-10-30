@@ -71,7 +71,7 @@ class LocationTrackingManager {
         'Location saved locally.',
       );
     } else {
-      await _syncOfflineLocations();
+    /*  await _syncOfflineLocations();
       try {
         await supabaseClient
             .from('driver_locations')
@@ -87,6 +87,44 @@ class LocationTrackingManager {
           'Could not sync location.',
         );
       }
+
+     */
+      // --- START: REPLACE the old try...catch block with this ---
+      await _syncOfflineLocations(); // Syncs old data first
+      try {
+        // Call the database function instead of using upsert
+        await supabaseClient.rpc(
+          'update_driver_loc',
+          params: {
+            'user_id_input': userId,
+            'custom_user_id_input': customUserId,
+            'longitude_input': position.longitude,
+            'latitude_input': position.latitude,
+            'heading_input': position.heading,
+            'speed_input': position.speed,
+            'shipment_id_input': _activeShipment?['shipment_id'], // Pass shipment ID if available
+          },
+        );
+
+        // If successful, show this notification:
+        final currentTime = DateFormat('HH:mm').format(DateTime.now());
+        NotificationHelper.updateNotification(
+          'Tracking Active',
+          'Location updated at $currentTime',
+        );
+
+      } catch (e) {
+        // If the RPC call fails, show this notification and print the error
+        print(">>> DATABASE UPDATE FAILED <<< Error calling RPC: $e");
+
+        // --- THIS IS THE MODIFIED LINE ---
+        NotificationHelper.updateNotification(
+          'Upload Failed again',
+          'Error: ${e.toString()}', // Show the actual error message
+        );
+        // --- END OF MODIFICATION ---
+      }
+// --- END: Replacement ---
     }
 
     if (_activeShipment != null) {
