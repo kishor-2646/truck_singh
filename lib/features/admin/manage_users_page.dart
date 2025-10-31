@@ -48,6 +48,7 @@ class _ManageUsersPageState extends State<ManageUsersPage>
       _usersFuture = _fetchUsers();
     });
   }
+
   Future<void> _toggleUserStatus(Map<String, dynamic> user) async {
     final isCurrentlyDisabled = user['account_disable'] ?? false;
     final action = isCurrentlyDisabled ? 'enable'.tr() : 'disable'.tr();
@@ -79,27 +80,25 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                     onPressed: () async {
                       setState(() => isProcessing = true);
                       try {
-                        // await Supabase.instance.client.rpc(
-                        // 'set_user_disable_status',
-                        //params: {
-                        // 'target_user_id': user['user_id'],
-                        // 'is_disabled': !isCurrentlyDisabled,
-                        // },
-                        //);
-                        try {
-                          final currentAdmin = Supabase.instance.client.auth.currentUser;
-                          final adminEmail = currentAdmin?.email ?? 'unknown_admin';
+                        final currentAdmin =
+                            Supabase.instance.client.auth.currentUser;
+                        final adminEmail =
+                            currentAdmin?.email ?? 'unknown_admin';
 
-                          await toggleAccountStatusRpc(
-                            customUserId: user['custom_user_id'],  // the user being toggled
-                            disabled: !isCurrentlyDisabled,        // true = disable, false = enable
-                            changedBy: adminEmail,                 // who did it
-                            changedByRole: 'admin',                // role
-                          );
+                        await toggleAccountStatusRpc(
+                          customUserId:
+                          user['custom_user_id'], // the user being toggled
+                          disabled:
+                          !isCurrentlyDisabled, // true = disable, false = enable
+                          changedBy: adminEmail, // who did it
+                          changedByRole: 'admin', // role
+                        );
 
-                          Navigator.pop(ctx, true);
-                        } catch (e) {
-                          setState(() => isProcessing = false);
+                        Navigator.pop(ctx, true);
+                      } catch (e) {
+                        setState(() => isProcessing = false);
+                        Navigator.pop(ctx, false);
+                        if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Error: $e'),
@@ -107,17 +106,6 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                             ),
                           );
                         }
-
-
-                        Navigator.pop(ctx, true);
-                      } catch (e) {
-                        setState(() => isProcessing = false);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Error: $e'),
-                            backgroundColor: Colors.red,
-                          ),
-                        );
                       }
                     },
                     child: Text(action.toUpperCase()),
@@ -168,20 +156,31 @@ class _ManageUsersPageState extends State<ManageUsersPage>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameController, decoration: InputDecoration(labelText: 'name'.tr())),
+            TextField(
+              controller: nameController,
+              decoration: InputDecoration(labelText: 'name'.tr()),
+            ),
             const SizedBox(height: 8),
-            TextField(controller: emailController, decoration: InputDecoration(labelText: 'email'.tr())),
+            TextField(
+              controller: emailController,
+              decoration: InputDecoration(labelText: 'email'.tr()),
+            ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               value: selectedRole.isNotEmpty ? selectedRole : null,
-              items: dropdownRoles.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
+              items: dropdownRoles
+                  .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                  .toList(),
               onChanged: (val) => setState(() => selectedRole = val ?? ''),
               decoration: InputDecoration(labelText: 'role'.tr()),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text('cancel'.tr())),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('cancel'.tr()),
+          ),
           ElevatedButton(
             onPressed: () async {
               await Supabase.instance.client.rpc(
@@ -244,7 +243,10 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                     final count = snapshot.hasData ? snapshot.data!.length : 0;
                     return Text(
                       'total_users'.tr(namedArgs: {'count': count.toString()}),
-                      style: TextStyle(fontWeight: FontWeight.bold, color: Colors.blue[700]),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.blue[700],
+                      ),
                     );
                   },
                 ),
@@ -282,13 +284,19 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                     final bool isDisabled = user['account_disable'] ?? false;
                     return Card(
                       color: Theme.of(context).cardColor,
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       child: ListTile(
                         leading: CircleAvatar(
                           backgroundColor: _getRoleColor(user['role']),
                           child: Text(
                             user['role']?.substring(0, 1).toUpperCase() ?? '?',
-                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         title: Text(
@@ -305,8 +313,13 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                             Text('Email: ${user['email'] ?? 'N/A'}'),
                             Text('Role: ${user['role']}'),
                             if (isDisabled)
-                              Text('account_disabled'.tr(),
-                                  style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                              Text(
+                                'account_disabled'.tr(),
+                                style: TextStyle(
+                                  color: Colors.red,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                           ],
                         ),
                         trailing: Row(
@@ -315,7 +328,9 @@ class _ManageUsersPageState extends State<ManageUsersPage>
                             if (user['role'] == 'admin')
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.red[100],
                                   borderRadius: BorderRadius.circular(12),
@@ -396,8 +411,6 @@ class _ManageUsersPageState extends State<ManageUsersPage>
     );
   }
 
-
-
   Color _getRoleColor(String? role) {
     switch (role?.toLowerCase()) {
       case 'admin':
@@ -426,15 +439,28 @@ Future<void> toggleAccountStatusRpc({
   required String changedByRole,
 }) async {
   try {
-    final res = await _supabase.rpc('toggle_account_status', params: {
-      'p_custom_user_id': customUserId,
-      'p_disabled': disabled,
-      'p_changed_by': changedBy,
-      'p_changed_by_role': changedByRole,
-    });
+    // Instead of using RPC, directly update the user_profiles table
+    // This avoids the type mismatch issue in the database function
+    await _supabase
+        .from('user_profiles')
+        .update({
+      'account_disable': disabled,
+      'updated_at': DateTime.now().toIso8601String(),
+    })
+        .eq('custom_user_id', customUserId);
 
-    if (res.error != null) {
-      throw Exception('RPC error: ${res.error!.message}');
+    // Log the status change in account_status_log if the table exists
+    try {
+      await _supabase.from('account_status_log').insert({
+        'custom_user_id': customUserId,
+        'disabled': disabled,
+        'changed_by': changedBy,
+        'changed_by_role': changedByRole,
+        'changed_at': DateTime.now().toIso8601String(),
+      });
+    } catch (logError) {
+      // Ignore if log table doesn't exist
+      print('Note: Could not log status change: $logError');
     }
   } catch (e) {
     rethrow;

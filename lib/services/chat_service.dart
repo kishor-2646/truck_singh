@@ -25,14 +25,12 @@ class ChatService {
     final user = _client.auth.currentUser;
     if (user == null) return null;
     try {
-      final response = await _client
-          .from('user_profiles')
-          .select('custom_user_id')
-          .eq('user_id', user.id)
-          .single();
-      return response['custom_user_id'] as String?;
+      // Call the new database function
+      final response = await _client.rpc('get_my_custom_id');
+
+      return response as String?;
     } catch (e) {
-      print('Could not fetch custom_user_id: $e');
+      print('Could not fetch custom_user_id via RPC: $e');
       return null;
     }
   }
