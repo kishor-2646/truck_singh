@@ -23,16 +23,36 @@ class _DriverChatListPageState extends State<DriverChatListPage> {
     super.initState();
     _dataFuture = _loadAllData();
   }
-
+/*
   // Fetches all necessary data in parallel
   Future<Map<String, dynamic>> _loadAllData() async {
     final results = await Future.wait([
       _driverService.getActiveShipmentsForDriver(),
-      _driverService.getAssociatedOwner(),
+     // _driverService.getAssociatedOwner(),
+      _driverService.getAssociatedOwners(), // <-- CHANGED
     ]);
     return {
       'shipments': results[0] as List<Map<String, dynamic>>,
-      'owner': results[1] as Map<String, dynamic>?,
+     // 'owner': results[1] as Map<String, dynamic>?,
+      'owners': results[1] as List<Map<String, dynamic>>, // <-- CHANGED
+    };
+  }
+  */
+
+  Future<Map<String, dynamic>> _loadAllData() async {
+    // 1. Get the driver's ID first (the reliable way)
+    final driverId = await _chatService.getCurrentCustomUserId();
+
+    // 2. Fetch data using that ID
+    final results = await Future.wait([
+      _driverService.getActiveShipmentsForDriver(driverId), // <-- Pass ID here
+      _driverService.getAssociatedOwners(driverId),       // <-- Pass ID here
+    ]);
+
+    return {
+      'shipments': results[0] as List<Map<String, dynamic>>,
+      'owners': results[1] as List<Map<String, dynamic>>,
+      'driverId': driverId, // <-- Pass the ID to the UI
     };
   }
 
@@ -108,21 +128,13 @@ class _DriverChatListPageState extends State<DriverChatListPage> {
 
               final shipments =
               snapshot.data!['shipments'] as List<Map<String, dynamic>>;
-              final owner = snapshot.data!['owner'] as Map<String, dynamic>?;
-
+             // final owner = snapshot.data!['owner'] as Map<String, dynamic>?;
+              final owners = snapshot.data!['owners'] as List<Map<String, dynamic>>; // <-- CHANGED
+              final driverId = snapshot.data!['driverId'] as String?; // <-- Get the driverId
               return TabBarView(
                 children: [
                   _buildShipmentList(shipments),
-                  FutureBuilder<Widget>(
-                    future: _buildDirectChatView(owner),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return const Center(child: CircularProgressIndicator());
-                      }
-                      return snapshot.data ??
-                          Center(child: Text('error_loading_chat_view'.tr()));
-                    },
-                  ),
+                  _buildDirectChatView(owners, driverId), // <-- Call the function directly
                 ],
               );
             },
@@ -160,6 +172,8 @@ class _DriverChatListPageState extends State<DriverChatListPage> {
     );
   }
 
+
+  /*
   Future<Widget> _buildDirectChatView(Map<String, dynamic>? owner) async {
     if (owner == null) {
       return  Center(
@@ -193,4 +207,54 @@ class _DriverChatListPageState extends State<DriverChatListPage> {
       ),
     );
   }
+
+  */
+
+
+// In driver_chat_list_page.dart
+
+  Widget _buildDirectChatView( // <-- 1. Removed Future
+      List<Map<String, dynamic>> owners,
+      String? driverId
+      ) {
+    if (owners.isEmpty) {
+      return Center(
+        child: Text('not_assigned_owner'.tr()),
+      );
+    }
+
+    if (driverId == null) {
+      return Center(child: Text('could_not_identify_user'.tr()));
+    }
+
+    // Show a list of all associated owners/agents
+    return ListView.builder(
+      itemCount: owners.length,
+      itemBuilder: (context, index) {
+        final owner = owners[index];
+        final ownerName = owner['name'] ?? 'Unknown';
+        final ownerId = owner['custom_user_id'];
+
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: ListTile(
+            leading: const CircleAvatar(
+              child: Icon(Icons.person),
+            ),
+            title: Text(
+              ownerName,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            subtitle: Text('Direct chat with $ownerName'),
+            onTap: () => _navigateToChat(
+              chatTitle: 'Chat with $ownerName',
+              getRoomId: () =>
+                  _chatService.getDriverOwnerChatRoom(driverId, ownerId),
+            ),
+          ),
+        );
+      },
+    );
+  }
+// --- END REPLACEMENT ---
 }
